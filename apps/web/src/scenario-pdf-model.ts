@@ -2,7 +2,7 @@ import { formatPoints, plannedSpotState } from '@teamgym/domain';
 import type { SpringDiscipline, Workspace } from '@teamgym/domain';
 import type { RulePackage } from '@teamgym/rules';
 import type { EvaluationStatus } from '@teamgym/domain';
-import { springDirectionText, springDisplayName } from './spring-library';
+import { springDisplayName } from './spring-library';
 import { springElementInSeries } from './spring-names';
 
 export interface PdfRow {
@@ -10,7 +10,6 @@ export interface PdfRow {
   role: 'Ekstra' | 'Tællende' | 'Reserve';
   athlete: string;
   spring: string;
-  direction: string;
   reception: string;
   warning: string;
 }
@@ -87,7 +86,6 @@ export function projectScenarioPdf(input: ScenarioPdfInput): ScenarioPdfModel {
       const skillId = 'plannedSkillId' in entry && entry.plannedSkillId ? entry.plannedSkillId : validRegistration ? registration.skillId : null;
       const skill = workspace.skills.find((item) => item.id === skillId && item.discipline === discipline && !item.archived);
       const spring = skill ? (rulePackage ? springDisplayName(skill, rulePackage) : skill.name) : skillId ? 'Spring findes ikke' : 'Spring mangler';
-      const direction = skill ? springDirectionText(skill) : '';
       let reception = '';
       if ('plannedSpot' in entry && entry.plannedSpot) {
         if (plannedSpotState(entry, validRegistration ? registration : undefined) === 'reset')
@@ -104,7 +102,7 @@ export function projectScenarioPdf(input: ScenarioPdfInput): ScenarioPdfModel {
         !skill ? spring : '',
         reception.startsWith('Modtagning nulstillet') ? reception : '',
       ].filter(Boolean);
-      return { number, role, athlete: nameFor(entry.athleteId), spring, direction, reception, warning: warnings.join(' · ') };
+      return { number, role, athlete: nameFor(entry.athleteId), spring, reception, warning: warnings.join(' · ') };
     };
     const starters = round.entries.map((entry, offset) => rowFor(entry, offset + 1, entry.role === 'extra' ? 'Ekstra' : 'Tællende'));
     const reserves = round.reserves.map((entry, offset) => rowFor(entry, offset + 1, 'Reserve'));

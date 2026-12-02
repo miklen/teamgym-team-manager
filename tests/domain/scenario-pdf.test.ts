@@ -27,7 +27,7 @@ describe('scenarie-PDF', () => {
   function fullRoundModel(reserveCount: number): ScenarioPdfModel {
     const row = (number: number, role: 'Ekstra' | 'Tællende' | 'Reserve') => ({
       number, role, athlete: `Syntetisk gymnast ${number} · Test ${number}`,
-      spring: 'Rondat – flik – strakt 1/1 (360°)', direction: 'Salto: baglæns',
+      spring: 'Rondat – flik – strakt 1/1 (360°)',
       reception: role === 'Reserve' ? '' : 'Let støtte', warning: '',
     });
     return {
@@ -130,12 +130,21 @@ describe('scenarie-PDF', () => {
     expect(pages[0]).toContain('D — (Regelpakke mangler)');
   });
 
+  it.each(['full', 'springs-only'] as const)('udelader saltoretningen i PDF-udgaven %s', async (content) => {
+    const workspace = scenarioWorkspace();
+    const plan = workspace.plans[0]!;
+    const model = projectScenarioPdf({ workspace, teamId: plan.teamId, discipline: 'tumbling', scenarioId: plan.tumbling[0]!.id, rulePackage: DK_V2, exportedAt, unsaved: false });
+    const pages = await extract(await createScenarioPdf(model, font, content));
+    const text = pages.join(' ');
+    expect(text).toContain('Syntetisk baneserie');
+    expect(text).not.toMatch(/Salto(?:er)?:/);
+  });
+
   it('viser kun springene på startpladserne i omgangsorden', async () => {
     const model = fullRoundModel(3);
     const firstRound = model.rounds[0]!;
     firstRound.starters[0]!.spring = 'Overslag';
     firstRound.starters[1]!.spring = 'Spring mangler';
-    firstRound.starters[1]!.direction = '';
     firstRound.starters[1]!.warning = 'Mangler gymnast';
     firstRound.reserves[0]!.spring = 'Reservespring';
     model.rounds[2]!.starters = [];
@@ -172,7 +181,7 @@ describe('scenarie-PDF', () => {
   });
 
   it('fortsætter lange starter- og reservelister uden at miste rækker', async () => {
-    const row = (number: number, role: 'Tællende' | 'Reserve') => ({ number, role, athlete: `Syntetisk gymnast ${number} med et usædvanligt langt kendetegn og flere ord`, spring: 'Rondat – flik – strakt salto med en meget lang beskrivelse af hele serien og en ekstra præcis variant', direction: 'Saltoer: forlæns → baglæns', reception: '', warning: '' });
+    const row = (number: number, role: 'Tællende' | 'Reserve') => ({ number, role, athlete: `Syntetisk gymnast ${number} med et usædvanligt langt kendetegn og flere ord`, spring: 'Rondat – flik – strakt salto med en meget lang beskrivelse af hele serien og en ekstra præcis variant', reception: '', warning: '' });
     const model: ScenarioPdfModel = {
       team: 'Syntetisk hold', discipline: 'Bane', scenario: 'Plan med lange navne', exportedAt, unsaved: false, ruleWarning: '',
       difficulty: { value: null, status: 'Uafklaret' }, composition: { value: null, status: 'Uafklaret' },

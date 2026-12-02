@@ -54,10 +54,9 @@ function drawLines(page: PDFPage, lines: string[], font: PDFFont, x: number, y: 
 }
 
 function rowLines(row: PdfRow, font: PDFFont, content: ScenarioPdfContent) {
-  const spring = `${row.spring}${row.direction ? ` · ${row.direction}` : ''}`;
-  const lines = content === 'springs-only' ? [`${row.number}. ${spring}`] : [
+  const lines = content === 'springs-only' ? [`${row.number}. ${row.spring}`] : [
     `${row.role === 'Reserve' ? `${row.number}. prioritet` : `${row.number}. ${row.role}`} · ${row.athlete}`,
-    spring,
+    row.spring,
     row.reception && !row.reception.startsWith('Modtagning nulstillet') ? `Modtagning: ${row.reception}` : '',
     row.warning ? `Afklar: ${row.warning}` : '',
   ].filter(Boolean);
