@@ -34,6 +34,7 @@ import { reconcileWorkspace } from './inheritance-context';
 import { ReviewRequestContext } from './review-context';
 import { WorkspaceReview } from './workspace-review';
 import { AiWorkspaceEntry } from './ai-workspace-entry';
+import { CompetitionPage } from './competition-overview';
 
 const saveLabels = {
   loading: 'Indlæser',
@@ -482,6 +483,7 @@ function App() {
     { key: 'arbejdsrum', label: 'Hold', icon: 'teams' },
     { key: 'gymnaster', label: 'Gymnaster', icon: 'athletes' },
     { key: 'spring', label: 'Springplan', icon: 'spring' },
+    { key: 'konkurrence', label: 'Konkurrenceoverblik', icon: 'competition' },
     { key: 'profil', label: 'Holdprofil', icon: 'profile' },
     { key: 'rytme', label: 'Rytme', icon: 'rhythm' },
     { key: 'reglement', label: 'Reglement', icon: 'rules' },
@@ -649,13 +651,14 @@ function App() {
             </label>
             <nav aria-label="Hovednavigation">
               {navigation.map(({ key, label, icon }) => !teamId && key !== 'arbejdsrum' ? (
-                <button key={key} type="button" disabled aria-describedby="team-setup-hint">
+                <button key={key} type="button" disabled aria-describedby="team-setup-hint" aria-label={key === 'konkurrence' ? label : undefined}>
                   <Icon name={icon} />
-                  {label}
+                  {key === 'konkurrence' ? <CompetitionNavLabel /> : label}
                 </button>
               ) : (
                 <a
                   key={key}
+                  aria-label={key === 'konkurrence' ? label : undefined}
                   aria-current={page === key ? 'page' : undefined}
                   onClick={(event) => {
                     if (
@@ -676,7 +679,7 @@ function App() {
                   }
                 >
                   <Icon name={icon} />
-                  {label}
+                  {key === 'konkurrence' ? <CompetitionNavLabel /> : label}
                 </a>
               ))}
             </nav>
@@ -813,6 +816,15 @@ function App() {
               />
             ) : !team ? (
               <Empty>Vælg eller opret et hold først.</Empty>
+            ) : page === 'konkurrence' ? (
+              <CompetitionPage
+                key={`${workspace.workspaceId}:${teamId}`}
+                workspace={workspace}
+                readWorkspace={() => workspaceSession.snapshot().draft}
+                teamId={teamId}
+                writable={writable}
+                change={(next) => workspaceSession.edit(reconcileWorkspace(next))}
+              />
             ) : page === 'profil' ? (
               <TeamProfilePage
                 key={teamId}
@@ -907,7 +919,8 @@ function App() {
         )}
         {data.localMigration && (
           <Dialog title="Opgradér lokal fil" close={() => workspaceSession.cancelMigration()}>
-            <p>Filen bruger format {data.localMigration.sourceSchemaVersion}. Den oprindelige fil bevares, indtil du vælger Gem.</p>
+            <MigrationDetails sourceVersion={data.localMigration.sourceSchemaVersion!} bytes={data.localMigration.originalBytes} />
+            <p>Du kan eksportere originalen uændret. Den lokale fil opdateres først, når du vælger Gem.</p>
             <div className="actions">
               <button className="quiet" onClick={() => downloadCopy(workspaceSession.exportOriginal(), data.localMigration!.name)}>Eksportér original</button>
               <button className="quiet" onClick={() => workspaceSession.cancelMigration()}>Annuller</button>
@@ -935,22 +948,8 @@ function App() {
         )}
         {data.migration && (
           <Dialog title="Opgradér arbejdsrummet" close={() => workspaceSession.cancelMigration()}>
-            <p>
-              Filen bruger format {data.migration.sourceSchemaVersion}. Opgradér til format {CURRENT_SCHEMA_VERSION}, så
-              alle dobbeltspring med skrue har en præcis skruefordeling
-              {data.migration.sourceSchemaVersion !== undefined && data.migration.sourceSchemaVersion < 6
-                ? ', og banespring får fælles godkendelse af præcise springkæder'
-                : ''}
-              .
-            </p>
-            <TwistMigrationList bytes={data.migration.originalBytes} />
-            <p>
-              {data.migration.sourceSchemaVersion !== undefined && data.migration.sourceSchemaVersion < 3
-                ? 'Eksisterende planer bevares som Plan A i hver disciplin. '
-                : 'Alle scenarier og reserver bevares. '}
-              Personlige forbindelsesbekræftelser forbliver personlige. Vurderinger, arv og fravalg bevares, og alle pladser beholder deres gymnast. Originalen på Drive ændres
-              først, når du vælger Gem på Drive. Ældre appudgaver kan ikke åbne format {CURRENT_SCHEMA_VERSION}.
-            </p>
+            <MigrationDetails sourceVersion={data.migration.sourceSchemaVersion!} bytes={data.migration.originalBytes} />
+            <p>Du kan eksportere originalen uændret. Drive-filen opdateres først, når du vælger Gem på Drive.</p>
             <div className="actions">
               <button className="quiet" onClick={() => downloadCopy(workspaceSession.exportOriginal())}>
                 Eksportér original
@@ -1199,13 +1198,33 @@ createRoot(root).render(
   </ScenarioProvider>,
 );
 
-/** Viser de spring, der får hele skruen på sidste salto ved opgraderingen. Afledt af originalen; gemmes ikke. */
+function MigrationDetails({ sourceVersion, bytes }: { sourceVersion: number; bytes: string | undefined }) {
+  return <>
+    <p>Filen bruger format {sourceVersion}. Opgradér til format {CURRENT_SCHEMA_VERSION} for at kunne gemme konkurrencer.
+      {' '}Ældre appudgaver kan ikke åbne format {CURRENT_SCHEMA_VERSION}.</p>
+    <p>{sourceVersion < 3 ? 'Eksisterende planer bevares som Plan A i hver disciplin. ' : 'Alle scenarier og reserver bevares. '}
+      {sourceVersion < 7 && 'Dobbeltspring med skrue får præcis skruefordeling. '}
+      {sourceVersion < 6 && 'Banespring får mulighed for fælles godkendelse af præcise springkæder. Personlige forbindelsesbekræftelser forbliver personlige. '}
+      Vurderinger, arv og fravalg bevares, og alle pladser beholder deres gymnast.</p>
+    {sourceVersion < 7 && <TwistMigrationList bytes={bytes} />}
+  </>;
+}
+
+function CompetitionNavLabel() {
+  return <span aria-hidden="true">
+    <span className="competition-nav-wide">Konkurrenceoverblik</span>
+    <span className="competition-nav-short">Konkurrence</span>
+  </span>;
+}
+
+/** Viser de spring, der får hele skruen på sidste salto ved opgraderingen. */
 function TwistMigrationList({ bytes }: { bytes: string | undefined }) {
   let names: string[] = [];
   try {
-    const raw = JSON.parse(bytes ?? '{}') as { skills?: unknown };
-    if (Array.isArray(raw.skills))
-      names = (raw.skills as SkillDefinition[])
+    const raw = JSON.parse(bytes ?? '{}') as { skills?: unknown; workspace?: { skills?: unknown } };
+    const skills = raw.workspace?.skills ?? raw.skills;
+    if (Array.isArray(skills))
+      names = (skills as SkillDefinition[])
         .filter((skill) => !skill.archived && skillNeedsTwistDistribution(skill))
         .map((skill) => skill.name);
   } catch {

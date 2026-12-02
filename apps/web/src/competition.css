@@ -1,0 +1,626 @@
+.competition-page,
+.competition-preview,
+.competition-detail-dialog {
+  container: competition / inline-size;
+}
+
+.competition-page {
+  --competition-navy: #162743;
+  --competition-line: #dce3ee;
+  --competition-low: #9c371e;
+  min-width: 0;
+  max-width: 1260px;
+  margin-inline: auto;
+  padding-bottom: 32px;
+}
+
+.competition-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 24px;
+  margin-bottom: 22px;
+}
+
+.competition-heading h1 {
+  margin: 0;
+  font-size: clamp(1.7rem, 3.2vw, 2.65rem);
+  line-height: 1.1;
+  letter-spacing: -0.052em;
+}
+
+.competition-control {
+  padding: 18px 22px;
+  border: 1px solid #263c5e;
+  border-radius: 17px;
+  background: var(--competition-navy);
+  color: #f2f6ff;
+  box-shadow: 0 6px 18px #192a4614;
+}
+
+.competition-control-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1.82fr);
+  gap: 20px;
+}
+
+.competition-control-field,
+.competition-form label,
+.competition-section-heading label {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  gap: 5px;
+  font-size: 0.78rem;
+}
+
+.competition-control-field > span {
+  font-weight: 650;
+}
+
+.competition-control .competition-control-field {
+  color: #cbd9ee;
+}
+
+.competition-control-field > strong,
+.competition-control select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #637797;
+  border-radius: 9px;
+  background-color: #223653;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.competition-control-field > strong {
+  border-color: #4b617e;
+  background-color: #1b2f4d;
+  overflow-wrap: anywhere;
+}
+
+.competition-control select {
+  color-scheme: dark;
+  text-overflow: ellipsis;
+}
+
+.competition-control select:hover,
+.competition-control select:focus-visible {
+  border-color: #afc5ed;
+  background-color: #293f61;
+}
+
+.competition-control .competition-scenario-missing {
+  color: #ffddbc;
+}
+
+.competition-scenario-controls,
+.competition-rounds,
+.competition-athlete-detail {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+.competition-rounds > section + section,
+.competition-athlete-detail > section + section {
+  margin: 0;
+}
+
+.competition-meta,
+.competition-actions,
+.competition-detail-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.competition-meta {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #4e6382;
+  color: #e4ecfc;
+  font-size: 0.8rem;
+  gap: 6px;
+  font-weight: 650;
+}
+
+.competition-meta .icon {
+  width: 15px;
+  height: 15px;
+  flex-basis: 15px;
+  color: #b6cbff;
+}
+
+.competition-roster-section {
+  margin-top: 26px;
+}
+
+.competition-section-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px 14px;
+  margin-bottom: 10px;
+}
+
+.competition-section-heading h2,
+.competition-round-section h2,
+.competition-rounds h3,
+.competition-athlete-detail h3 {
+  margin: 0;
+}
+
+.competition-section-heading h2,
+.competition-round-section h2 {
+  font-size: 1.2rem;
+  letter-spacing: -0.025em;
+}
+
+.competition-section-heading h2 small {
+  display: inline-block;
+  margin-left: 5px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.competition-section-heading label {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+}
+
+.competition-section-heading select {
+  min-height: 40px;
+  color: var(--ink);
+  font-size: 0.82rem;
+}
+
+.competition-round-jump {
+  min-height: 40px;
+  padding: 7px 10px;
+  color: var(--accent);
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.competition-round-jump .icon {
+  width: 15px;
+  height: 15px;
+  flex-basis: 15px;
+}
+
+.competition-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--competition-line, var(--line));
+  border-radius: 15px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.competition-athlete-col { width: 23%; }
+.competition-total-col { width: 8.5%; }
+
+.competition-table :is(td, th) {
+  border: 0;
+  border-bottom: 1px solid var(--competition-line, var(--line));
+  padding: 8px 5px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.competition-table tr > th:first-child:not(.competition-round-column) {
+  padding-inline: 14px 8px;
+  text-align: left;
+}
+
+.competition-table thead th {
+  background: #f1f5fb;
+  color: #30425f;
+  font-size: 0.76rem;
+}
+
+.competition-table thead tr:first-child > th:first-child { border-top-left-radius: 14px; }
+.competition-table thead tr:first-child > th:last-child { border-top-right-radius: 14px; }
+
+.competition-table thead [scope='colgroup'],
+.competition-table [data-discipline-start],
+.competition-table thead tr:nth-child(2) th:nth-child(3n + 1) {
+  border-left: 1px solid var(--competition-line, var(--line));
+}
+
+.competition-table thead [scope='colgroup'] {
+  padding-block: 10px;
+}
+
+.competition-table thead [aria-sort] {
+  background: #e9effb;
+  color: #22439e;
+}
+
+.competition-discipline-title {
+  color: #1c365d;
+  font-size: 0.91rem;
+  font-weight: 750;
+}
+
+.competition-table tbody tr:last-child > * { border-bottom: 0; }
+.competition-table tbody tr:last-child > :first-child { border-bottom-left-radius: 14px; }
+.competition-table tbody tr:last-child > :last-child { border-bottom-right-radius: 14px; }
+
+.competition-table tbody tr {
+  transition: background-color 140ms ease;
+}
+
+.competition-table tbody tr:is(:hover, :focus-within) {
+  background: #f3f6fc;
+}
+
+.competition-table .competition-row-button {
+  display: flex;
+  width: 100%;
+  min-height: 39px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 4px 3px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.competition-row-button .icon {
+  width: 14px;
+  height: 14px;
+  flex-basis: 14px;
+  color: #58709b;
+  transition: transform 140ms ease;
+}
+
+.competition-table .competition-row-button:hover {
+  background: transparent;
+  color: #2346a8;
+  box-shadow: none;
+}
+
+.competition-row-button:is(:hover, :focus-visible) .icon {
+  transform: translateX(3px);
+}
+
+.competition-count {
+  color: #2e456a;
+  font-size: 1.02rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.competition-count.competition-low strong {
+  display: inline-grid;
+  min-width: 26px;
+  min-height: 26px;
+  place-items: center;
+  padding: 1px 5px;
+  border-radius: 7px;
+  background: #fff0e8;
+}
+
+.competition-role {
+  display: inline-grid;
+  justify-items: center;
+  gap: 2px;
+  padding-block: 2px;
+  line-height: 1.22;
+}
+
+.competition-role-label {
+  color: #294d83;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.role-extra .competition-role-label { color: #84501c; }
+.role-reserve .competition-role-label { color: #4c5870; }
+
+.competition-score {
+  color: #405373;
+  font-size: 0.72rem;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+
+.competition-low {
+  color: var(--competition-low, #9c371e);
+  font-weight: 750;
+}
+
+.competition-no-place {
+  align-self: center;
+  color: #657693;
+  font-size: 0.88rem;
+}
+
+.competition-mobile-list { display: none; }
+
+.competition-round-section {
+  margin-top: 30px;
+}
+
+.competition-round-section h2 {
+  margin-bottom: 12px;
+  scroll-margin-top: 86px;
+}
+
+.competition-rounds > section,
+.competition-athlete-detail > section {
+  min-width: 0;
+  border: 1px solid var(--competition-line, var(--line));
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+.competition-rounds h3,
+.competition-athlete-detail h3 {
+  padding: 12px 14px;
+  color: #21395e;
+  overflow-wrap: anywhere;
+}
+
+.competition-rounds h3 small {
+  margin-top: 2px;
+}
+
+.competition-rounds details,
+.competition-mobile-list details {
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--competition-line, var(--line));
+}
+
+.competition-rounds details > summary,
+.competition-mobile-list details > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 9px;
+  padding: 8px 14px;
+  cursor: pointer;
+  list-style: none;
+  transition: background-color 140ms ease;
+}
+
+.competition-rounds details > summary::-webkit-details-marker,
+.competition-mobile-list details > summary::-webkit-details-marker { display: none; }
+
+.competition-rounds details > summary::after,
+.competition-mobile-list details > summary::after {
+  content: '';
+  grid-column: -2;
+  grid-row: 1;
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  margin-inline: 2px;
+  border: solid #47608a;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  transition: transform 160ms ease;
+}
+
+.competition-rounds details[open] > summary::after,
+.competition-mobile-list details[open] > summary::after { transform: rotate(45deg); }
+
+.competition-rounds details > summary:hover,
+.competition-mobile-list details > summary:hover { background-color: #f2f6fd; }
+
+.competition-rounds details:last-child:not([open]) > summary { border-radius: 0 0 11px 11px; }
+.competition-rounds details > summary > small { margin-left: auto; text-align: right; }
+
+.competition-round-label {
+  display: grid;
+  gap: 2px;
+}
+
+.competition-rounds [data-issues] { color: var(--competition-low, #9c371e); }
+
+.competition-lineup,
+.competition-athlete-detail {
+  font-size: 0.84rem;
+  overflow-wrap: anywhere;
+}
+
+.competition-rounds .competition-lineup {
+  padding: 0 14px 12px;
+}
+
+.competition-lineup ol,
+.competition-athlete-detail ol {
+  margin: 0;
+  padding-left: 24px;
+}
+
+.competition-lineup li,
+.competition-athlete-detail li {
+  padding: 9px 5px;
+  border-top: 1px solid var(--competition-line, var(--line));
+}
+
+.competition-lineup li::marker {
+  color: #526687;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.competition-lineup-row,
+.competition-athlete-detail li {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 8px 12px;
+}
+
+.competition-lineup-name {
+  display: block;
+}
+
+.competition-lineup > strong {
+  display: block;
+  margin: 10px 0 4px;
+}
+
+.competition-place-detail {
+  display: grid;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.competition-place-detail > strong { font-weight: 650; }
+.competition-athlete-detail ol { list-style: none; padding: 0 12px 8px; }
+.competition-athlete-detail li { grid-template-columns: minmax(69px, 0.7fr) minmax(0, 1.3fr); }
+.competition-athlete-detail li > div { color: #344a70; }
+
+.competition-detail-context {
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.competition-participation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 9px;
+  justify-content: flex-end;
+  color: #3e5376;
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.competition-participation strong { font-weight: 750; }
+.competition-mobile-name { min-width: 0; overflow-wrap: anywhere; }
+.competition-mobile-marks { display: none; }
+.competition-form { display: grid; gap: 12px; }
+.competition-form .actions { margin: 4px 0 0; justify-content: flex-end; }
+.competition-preview .competition-rounds { margin-top: 14px; }
+.competition-preview > .dialog-body:nth-child(2) { padding: 0; }
+.competition-preview > header button,
+.competition-detail-dialog > header button { flex-shrink: 0; white-space: nowrap; }
+.competition-preview-content { padding: 16px 28px 20px; }
+.competition-preview .competition-preview-actions {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  justify-content: flex-end;
+  margin: 0;
+  padding: 12px 28px;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.competition-rounds details[open] > .competition-lineup,
+.competition-mobile-list details[open] > .competition-athlete-detail {
+  animation: competition-reveal 170ms ease-out both;
+}
+
+@keyframes competition-reveal {
+  from { transform: translateY(-4px); }
+  to { transform: translateY(0); }
+}
+
+@container competition (max-width: 775px) {
+  .competition-table { display: none; }
+  .competition-mobile-list {
+    display: block;
+    overflow: clip;
+    border: 1px solid var(--competition-line, var(--line));
+    border-radius: 14px;
+    background: var(--paper);
+  }
+  .competition-mobile-disciplines,
+  .competition-mobile-marks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .competition-mobile-disciplines {
+    padding: 8px 11px;
+    background: #edf2fb;
+    color: #2b446a;
+    text-align: center;
+  }
+  .competition-mobile-disciplines > div,
+  .competition-mark-group {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .competition-mobile-disciplines > div + div { border-left: 1px solid #d5deed; }
+  .competition-mobile-disciplines strong { grid-column: 1 / -1; font-size: 0.8rem; }
+  .competition-mobile-disciplines span { font-size: 0.69rem; font-variant-numeric: tabular-nums; }
+  .competition-mobile-list details[open] { background: #f4f7fd; }
+  .competition-mobile-list .competition-athlete-detail { padding: 6px 11px 12px; }
+  .competition-mobile-list details > summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 10px;
+    gap: 7px;
+    padding: 10px 11px;
+  }
+  .competition-mobile-list .competition-participation {
+    display: grid;
+    text-align: right;
+  }
+  .competition-mobile-marks {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+  .competition-mark-group {
+    padding: 4px 3px;
+    border-radius: 7px;
+    background: #f1f5fb;
+  }
+  .competition-mobile-list details[open] .competition-mark-group { background: #e8effb; }
+  .competition-mobile-marks :is(.competition-role-label, .competition-score) {
+    font-size: 0.65rem;
+    white-space: nowrap;
+  }
+}
+
+@container competition (max-width: 620px) {
+  .competition-heading { margin-bottom: 15px; }
+  .competition-heading h1 { font-size: clamp(1.58rem, 6.7vw, 2.1rem); }
+  .competition-heading .competition-actions { flex-basis: 100%; gap: 8px; }
+  .competition-heading .competition-actions button { padding-inline: 13px; font-size: 0.83rem; }
+  .competition-control { padding: 12px; border-radius: 13px; }
+  .competition-control-fields { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  .competition-scenario-controls { gap: 8px; }
+  .competition-roster-section { margin-top: 20px; }
+  .competition-section-heading { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; }
+  .competition-section-heading label { grid-column: 1 / -1; }
+  .competition-section-heading select { min-height: 44px; }
+  .competition-round-jump { min-height: 44px; }
+  .competition-rounds,
+  .competition-athlete-detail { grid-template-columns: minmax(0, 1fr); }
+  .competition-preview-content,
+  .competition-preview .competition-preview-actions { padding-inline: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .competition-page *,
+  .competition-preview *,
+  .competition-detail-dialog *,
+  .competition-rounds details[open] > .competition-lineup,
+  .competition-rounds details > summary::after,
+  .competition-mobile-list details > summary::after { animation: none; transition: none; }
+}

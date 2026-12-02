@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Filkontrakt · format 7 · TeamGym</title>
+  <title>Filkontrakt · format 8 · TeamGym</title>
   <link rel="stylesheet" href="../reader.css">
 </head>
 <body>
@@ -21,14 +21,14 @@
 <a href="../references/registration.html">Registrering</a>
 <a href="../references/scenarios.html">Scenarier</a>
 <a href="../references/drive.html">Gemning</a>
-<a href="../references/source-map-v7.html">Kilder</a></nav>
+<a href="../references/source-map-v8.html">Kilder</a></nav>
     <main id="indhold" class="reader-content">
       <div class="eyebrow">TeamGym · agentvejledning</div>
-      <article class="prose"><h1>Filkontrakt · format 7</h1>
-<p>Læs <a href="structure-v7.json">struktur-v7.json</a> for alle obligatoriske felter, datatyper, enumværdier og maksimallængder. JSON-schemaet er genereret fra appens Zod-schema og beskriver ikke alle krydsreferencer; reglerne nedenfor gælder også. Ukendte felter afvises. Kontroller <strong>hele filen</strong>, også scenarier der ikke ændres.</p>
+      <article class="prose"><h1>Filkontrakt · format 8</h1>
+<p>Læs <a href="structure-v8.json">struktur-v8.json</a> for alle obligatoriske felter, datatyper, enumværdier og maksimallængder. JSON-schemaet er genereret fra appens Zod-schema og beskriver ikke alle krydsreferencer; reglerne nedenfor gælder også. Ukendte felter afvises. Kontroller <strong>hele filen</strong>, også scenarier der ikke ændres.</p>
 <h2>Rod og gemmemetadata</h2>
-<p><code>format</code> skal være <code>teamgym-team-manager</code>, <code>schemaVersion</code> skal være <code>7</code>, <code>workspaceId</code> er filens stabile interne ID. <code>revision</code> er et ikke-negativt heltal; <code>updatedAt</code> er et ISO-tidspunkt med tidszone. <code>recentOperations</code> har højst 30 app-gemmeoperationer <code>{id, payloadHash, revision, savedAt}</code>. En ekstern skrivning øger kun rodens <code>revision</code> med én og sætter <code>updatedAt</code> til et aktuelt ISO-tidspunkt. Bevar <code>recentOperations</code> uændret; opfind hverken app-operation eller payloadhash. Drive-filens ETag/version er særskilte metadata og er ikke rodens revision.</p>
-<p>Appens lokale Drive-kopier kan have en særskilt indpakning med <code>format: &quot;teamgym-local-copy&quot;</code>, arbejdsrum og kildebasis. Den indpakning er ikke Drive-filens format 7 og må aldrig skrives direkte til Drive. Denne skill arbejder kun med den rå, validerede arbejdsrumsfil på Drive.</p>
+<p><code>format</code> skal være <code>teamgym-team-manager</code>, <code>schemaVersion</code> skal være <code>8</code>, <code>workspaceId</code> er filens stabile interne ID. <code>revision</code> er et ikke-negativt heltal; <code>updatedAt</code> er et ISO-tidspunkt med tidszone. <code>recentOperations</code> har højst 30 app-gemmeoperationer <code>{id, payloadHash, revision, savedAt}</code>. En ekstern skrivning øger kun rodens <code>revision</code> med én og sætter <code>updatedAt</code> til et aktuelt ISO-tidspunkt. Bevar <code>recentOperations</code> uændret; opfind hverken app-operation eller payloadhash. Drive-filens ETag/version er særskilte metadata og er ikke rodens revision.</p>
+<p>Appens lokale Drive-kopier kan have en særskilt indpakning med <code>format: &quot;teamgym-local-copy&quot;</code>, arbejdsrum og kildebasis. Den indpakning er ikke Drive-filens format 8 og må aldrig skrives direkte til Drive. Denne skill arbejder kun med den rå, validerede arbejdsrumsfil på Drive.</p>
 <h2>Samlinger og ID&#39;er</h2>
 <table>
 <thead>
@@ -63,14 +63,18 @@
 </tr>
 <tr>
 <td><code>plans</code></td>
-<td>Præcis én plan per hold, med mindst ét scenarie i hver springdisciplin</td>
+<td>Præcis én plan per hold, med mindst ét scenarie i hver springdisciplin og en liste i <code>competitions</code></td>
 </tr>
 </tbody></table>
-<p><code>workspaceId</code> og alle entitets-id&#39;er for hold, gymnaster, definitioner, registreringer, planer, scenarier, omgange og pladser skal være entydige i hele filen. Nye ID&#39;er skal overholde schemaet og må ikke genbruges. Navne, katalogets <code>referenceId</code> og officielle koder er ikke arbejdsrums-ID&#39;er. Vælg aldrig en anden fil ved navnelighed.</p>
+<p><code>workspaceId</code> og alle levende entitets-id&#39;er for hold, gymnaster, definitioner, registreringer, planer, scenarier, omgange, pladser og konkurrencer skal være entydige i hele filen. Nye ID&#39;er skal overholde schemaet og må ikke genbruges. Navne, katalogets <code>referenceId</code> og officielle koder er ikke arbejdsrums-ID&#39;er. Vælg aldrig en anden fil ved navnelighed.</p>
 <p>Arrayorden er betydende: <code>skills[*].elements</code>, forbindelsens <code>transitions</code>, scenarier, de tre omgange, <code>entries</code> og <code>reserves</code> må ikke sorteres ved serialisering. Første omgang er holdomgang; flyttes en omgang efter trænerens valg, bevarer den sit ID og indhold. Udførende pladsers gemte <code>role</code> følger positionen og skal beregnes igen, når <code>entries</code> ændres; se <a href="scenarios.html">scenarier og omgange</a>. Kode, point, D, C, søgestatus, match og <em>Kan nu</em> er afledte værdier og gemmes ikke som ekstra felter. Et arkiveret eller flyttet objekt kan stadig være refereret og skal bevares til diagnose.</p>
 <p>For en flersalto med 1–5 halve skruer er <code>twistDistribution</code> obligatorisk med én ikke-negativ værdi per salto i <code>bodyPositions</code>. Summen skal være <code>twistsHalfTurns</code>. Fordelingen er en del af udførelsesidentiteten: <code>[1,0]</code> og <code>[0,1]</code> er to forskellige spring. Fra 6 halve skruer bruges kun totalen; nye definitioner har tom <code>twistDistribution</code>. En uklar note må ikke omsættes til en gættet fordeling.</p>
+<h2>Konkurrencer</h2>
+<p>Hver konkurrence har et stabilt <code>id</code>, et trimmet <code>name</code> på 1–200 tegn og <code>date</code> som ISO-kalenderdato eller <code>null</code>. Navnet kan genbruges. En planlagt konkurrence har <code>status: &quot;planned&quot;</code> og <code>choices: {tumbling, trampet}</code> med scenarie-id&#39;er for holdets respektive discipliner. Hvis et scenarie er fjernet, bevares id&#39;et, og appen viser <strong>Scenarie mangler</strong>. Bevar begge id&#39;er også ved omdøbning og sletning af kilder.</p>
+<p>En fastlåst konkurrence har <code>status: &quot;locked&quot;</code>, <code>lockedAt</code> med tidszone og et selvstændigt <code>snapshot</code>. Holdlisten kopieres i <code>roster</code>. Hver af de to discipliner gemmer scenarie-id og -navn samt tre ordnede omgange med ordnede <code>entries</code> og <code>reserves</code>. Pladserne bevarer rolle, gymnastens historiske navn, kendetegn og status samt det præcise valgte spring. Et spring har historisk navn, identitet, disciplin, registrerings-id, tilgængelighed og eventuelt sikkerhed, vurderingsdato og ophav. En ambition bevarer sit planlagte spring uden gymnast. Historiske id&#39;er kan genfindes i de nuværende samlinger eller kun i historikken. Tallene for deltagelse og lav sikkerhed beregnes først i visningen.</p>
+<p>Bevar hele <code>competitions</code> uændret ved inddata. Opdatér fx den aktuelle <code>athleteSkills[*].stability</code> og <code>assessedAt</code> efter trænerens beslutning, mens <code>snapshot</code> beholder den historiske vurdering. Brug appen til konkurrencevalg og den brugerbekræftede forhåndsvisning.</p>
 <h2>Version og migration</h2>
-<p>Skriv kun til en fil, der allerede er format 7. Format 1–6 læses og migreres eksplicit i appen; en agent må ikke lave egen konvertering eller fjerne nye felter for at gøre filen læsbar for en ældre app. En nyere version, en ukendt binding eller en valideringsfejl er stop for direkte skrivning. Kilde- og målversion må ikke gættes.</p>
+<p>Skriv kun til en fil, der allerede er format 8. Format 1–7 læses og migreres eksplicit i appen; en agent må ikke lave egen konvertering eller fjerne nye felter for at gøre filen læsbar for en ældre app. En nyere version, en ukendt binding eller en valideringsfejl er stop for direkte skrivning. Kilde- og målversion må ikke gættes.</p>
 </article>
       <footer class="reader-footer"><span>Agentens kildefil</span><a href="format.md">Åbn rå Markdown</a></footer>
     </main>

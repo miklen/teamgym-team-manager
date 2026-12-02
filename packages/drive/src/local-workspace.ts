@@ -1,5 +1,5 @@
-import { migrateWorkspace, parseWorkspace, serializeWorkspace, validateWorkspace } from '@teamgym/domain';
-import type { Workspace } from '@teamgym/domain';
+import { isLegacyWorkspaceVersion, migrateWorkspace, parseWorkspace, serializeWorkspace, validateWorkspace } from '@teamgym/domain';
+import type { LegacyWorkspaceVersion, Workspace } from '@teamgym/domain';
 import { DriveError } from './errors';
 
 export interface LocalOrigin {
@@ -11,7 +11,7 @@ export interface LocalWorkspaceFile {
   workspace: Workspace;
   origin: LocalOrigin | null;
   originalBytes?: string;
-  sourceSchemaVersion?: 1 | 2 | 3 | 4 | 5 | 6;
+  sourceSchemaVersion?: LegacyWorkspaceVersion;
 }
 
 const localFormat = 'teamgym-local-copy';
@@ -23,7 +23,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function parsePayload(value: unknown, bytes: string): LocalWorkspaceFile {
   const version = isRecord(value) ? value.schemaVersion : undefined;
-  if (version === 1 || version === 2 || version === 3 || version === 4 || version === 5 || version === 6) {
+  if (isLegacyWorkspaceVersion(version)) {
     return { workspace: migrateWorkspace(value), origin: null, originalBytes: bytes, sourceSchemaVersion: version };
   }
   return { workspace: parseWorkspace(bytes), origin: null };
@@ -40,11 +40,20 @@ export function parseLocalWorkspace(bytes: string): LocalWorkspaceFile {
   const { origin } = value;
   if (typeof origin.fileId !== 'string' || !/^[\w-]+$/.test(origin.fileId))
     throw new DriveError('format', 'Den lokale kopis Drive-reference er ugyldig.');
-  const workspace = validateWorkspace(value.workspace);
-  const base = validateWorkspace(origin.base);
+  const workspaceVersion = value.workspace.schemaVersion;
+  const baseVersion = isRecord(origin.base) ? origin.base.schemaVersion : undefined;
+  if (baseVersion === 1 || baseVersion === 2)
+    throw new DriveError('format', 'Den lokale kopis kildebasis kan ikke migreres med bevarede scenarieidentiteter.');
+  const workspace = migrateWorkspace(value.workspace);
+  const base = migrateWorkspace(origin.base);
   if (workspace.workspaceId !== base.workspaceId)
     throw new DriveError('format', 'Den lokale kopis kildebasis tilhører et andet arbejdsrum.');
-  return { workspace, origin: { fileId: origin.fileId, base } };
+  const sourceSchemaVersion = isLegacyWorkspaceVersion(workspaceVersion) ? workspaceVersion
+    : isLegacyWorkspaceVersion(baseVersion) ? baseVersion : undefined;
+  return {
+    workspace, origin: { fileId: origin.fileId, base },
+    ...(sourceSchemaVersion === undefined ? {} : { sourceSchemaVersion, originalBytes: bytes }),
+  };
 }
 
 export function serializeLocalWorkspace(workspace: Workspace, origin: LocalOrigin | null = null): string {

@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { needsTwistDistribution } from './twist';
+import { canonicalJson } from './identity';
 
-export const CURRENT_SCHEMA_VERSION = 7;
+export const CURRENT_SCHEMA_VERSION = 8;
 export const WORKSPACE_FORMAT = 'teamgym-team-manager';
 export const idSchema = z.string().min(1).max(200).regex(/^[\w:.-]+$/);
 const nameSchema = z.string().min(1).max(200).refine((value) => value.trim().length > 0);
@@ -151,10 +152,118 @@ export const routinePlanV4Schema = z.strictObject({
   id: idSchema, teamId: idSchema, bindingFingerprint: z.string().min(1),
   tumbling: z.array(scenarioV4Schema).min(1), trampet: z.array(scenarioV4Schema).min(1),
 });
-export const routinePlanSchema = z.strictObject({
+const routinePlanV7Schema = z.strictObject({
   id: idSchema, teamId: idSchema, bindingFingerprint: z.string().min(1),
   tumbling: z.array(scenarioSchema).min(1), trampet: z.array(scenarioSchema).min(1),
 });
+export const competitionChoicesSchema = z.strictObject({ tumbling: idSchema, trampet: idSchema });
+const competitionFields = { id: idSchema, name: scenarioName, date: dateSchema.nullable() };
+export const competitionAthleteSchema = z.strictObject({
+  id: idSchema, name: nameSchema, discriminator: z.string().max(160),
+});
+const historicalParticipantSchema = z.strictObject({
+  ...competitionAthleteSchema.shape,
+  status: z.enum(['active', 'moved', 'archived', 'unavailable']),
+});
+export const historicalAssessmentSchema = z.strictObject({
+  stability: stabilitySchema,
+  assessedAt: dateSchema,
+  origin: z.discriminatedUnion('kind', [
+    z.strictObject({ kind: z.literal('own') }),
+    z.strictObject({ kind: z.literal('inherited'), sourceId: idSchema, sourceName: z.string().min(1) }),
+  ]),
+});
+export const historicalSpringSchema = z.strictObject({
+  id: idSchema,
+  discipline: z.enum(['tumbling', 'trampet']),
+  name: z.string().min(1),
+  executionIdentity: z.string().min(1),
+  registrationId: idSchema.nullable(),
+  status: z.enum(['available', 'unavailable']),
+  assessment: historicalAssessmentSchema.nullable(),
+});
+const historicalPlaceFields = {
+  id: idSchema, athlete: historicalParticipantSchema.nullable(), spring: historicalSpringSchema.nullable(),
+};
+const historicalRoundSchema = z.strictObject({
+  id: idSchema,
+  entries: z.array(z.strictObject({ ...historicalPlaceFields, role: z.enum(['counting', 'extra']) })).max(100),
+  reserves: z.array(z.strictObject({ ...historicalPlaceFields, athlete: historicalParticipantSchema, role: z.literal('reserve') })),
+});
+export const competitionScenarioSchema = z.strictObject({
+  id: idSchema, name: scenarioName,
+  discipline: z.enum(['tumbling', 'trampet']),
+  rounds: z.tuple([historicalRoundSchema, historicalRoundSchema, historicalRoundSchema]),
+});
+export const competitionSnapshotSchema = z.strictObject({
+  roster: z.array(competitionAthleteSchema),
+  tumbling: competitionScenarioSchema,
+  trampet: competitionScenarioSchema,
+}).superRefine((snapshot, context) => {
+  const invalid = (path: (string | number)[], message: string) => context.addIssue({ code: 'custom', path, message });
+  const roster = new Map(snapshot.roster.map((athlete) => [athlete.id, athlete]));
+  if (roster.size !== snapshot.roster.length) invalid(['roster'], 'Den historiske holdliste indeholder dubletter.');
+  const ids = new Set(roster.keys());
+  const historicalAthletes = new Map<string, string>();
+  const historicalSprings = new Map<string, string>();
+  const historicalRegistrations = new Map<string, string>();
+  const unique = (id: string, path: (string | number)[]) => {
+    if (ids.has(id)) invalid(path, 'Den historiske identitet er gentaget.');
+    ids.add(id);
+  };
+  const consistent = (values: Map<string, string>, id: string, fields: unknown, path: (string | number)[]) => {
+    const current = canonicalJson(fields);
+    const previous = values.get(id);
+    if (previous !== undefined && previous !== current) invalid(path, 'Den historiske identitet bruges med forskelligt indhold.');
+    values.set(id, current);
+  };
+  for (const discipline of ['tumbling', 'trampet'] as const) {
+    const scenario = snapshot[discipline];
+    if (scenario.discipline !== discipline) invalid([discipline, 'discipline'], 'Scenariet har forkert disciplin.');
+    unique(scenario.id, [discipline, 'id']);
+    for (const [roundIndex, round] of scenario.rounds.entries()) {
+      const path = [discipline, 'rounds', roundIndex];
+      unique(round.id, [...path, 'id']);
+      const participants = new Set<string>();
+      for (const list of ['entries', 'reserves'] as const) {
+        for (const [index, place] of round[list].entries()) {
+          const placePath = [...path, list, index];
+          unique(place.id, [...placePath, 'id']);
+          const { athlete, spring } = place;
+          if (athlete) {
+            const member = roster.get(athlete.id);
+            if (participants.has(athlete.id) || (athlete.status === 'active') !== !!member ||
+                (member && (athlete.name !== member.name || athlete.discriminator !== member.discriminator)))
+              invalid([...placePath, 'athlete'], 'Pladsens gymnast stemmer ikke med den historiske holdliste eller omgang.');
+            participants.add(athlete.id);
+            consistent(historicalAthletes, athlete.id, athlete, [...placePath, 'athlete']);
+          }
+          if (!athlete && !spring) invalid(placePath, 'En ubesat plads skal have et planlagt spring.');
+          if (spring && (spring.discipline !== discipline || (spring.registrationId !== null) !== !!athlete ||
+              (spring.assessment && (spring.status !== 'available' || !athlete))))
+            invalid([...placePath, 'spring'], 'Pladsens spring eller vurdering stemmer ikke med den historiske opstilling.');
+          if (spring) {
+            consistent(historicalSprings, spring.id, [spring.discipline, spring.name, spring.executionIdentity], [...placePath, 'spring']);
+            if (spring.registrationId)
+              consistent(historicalRegistrations, spring.registrationId,
+                [athlete?.id ?? null, spring.id, spring.status, spring.assessment], [...placePath, 'spring', 'registrationId']);
+            const origin = spring.assessment?.origin;
+            if (origin?.kind === 'inherited' && origin.sourceId === spring.registrationId)
+              invalid([...placePath, 'spring', 'assessment', 'origin'], 'En vurdering kan ikke arves fra samme registrering.');
+          }
+        }
+      }
+    }
+  }
+});
+export const competitionSchema = z.discriminatedUnion('status', [
+  z.strictObject({ ...competitionFields, status: z.literal('planned'), choices: competitionChoicesSchema }),
+  z.strictObject({
+    ...competitionFields, status: z.literal('locked'),
+    lockedAt: timestampSchema.refine((value) => Number.isFinite(Date.parse(value))), snapshot: competitionSnapshotSchema,
+  }),
+]);
+export const routinePlanSchema = routinePlanV7Schema.safeExtend({ competitions: z.array(competitionSchema) });
 export const assessmentOriginSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('own') }),
   z.strictObject({ kind: z.literal('inherited'), sourceId: idSchema.nullable(),
@@ -179,9 +288,11 @@ export const workspaceV3Schema = z.strictObject({ ...workspaceFields, plans: z.a
   athleteSkills: z.array(athleteSkillSchema), inheritanceRelations: z.array(inheritanceRelationSchema), inheritanceExclusions: z.array(inheritanceExclusionSchema) });
 export const workspaceV4Schema = z.strictObject({ ...workspaceFields, plans: z.array(routinePlanV4Schema), schemaVersion: z.literal(4),
   athleteSkills: z.array(athleteSkillSchema), inheritanceRelations: z.array(inheritanceRelationSchema), inheritanceExclusions: z.array(inheritanceExclusionSchema) });
-export const workspaceV5Schema = z.strictObject({ ...workspaceFields, plans: z.array(routinePlanSchema), schemaVersion: z.literal(5),
+export const workspaceV5Schema = z.strictObject({ ...workspaceFields, plans: z.array(routinePlanV7Schema), schemaVersion: z.literal(5),
   athleteSkills: z.array(athleteSkillSchema), inheritanceRelations: z.array(inheritanceRelationSchema), inheritanceExclusions: z.array(inheritanceExclusionSchema) });
-export const workspaceV6Schema = z.strictObject({ ...workspaceFields, skills: z.array(skillDefinitionV6Schema), plans: z.array(routinePlanSchema), schemaVersion: z.literal(6),
+export const workspaceV6Schema = z.strictObject({ ...workspaceFields, skills: z.array(skillDefinitionV6Schema), plans: z.array(routinePlanV7Schema), schemaVersion: z.literal(6),
+  athleteSkills: z.array(athleteSkillSchema), inheritanceRelations: z.array(inheritanceRelationSchema), inheritanceExclusions: z.array(inheritanceExclusionSchema) });
+export const workspaceV7Schema = z.strictObject({ ...workspaceFields, skills: z.array(skillDefinitionSchema), plans: z.array(routinePlanV7Schema), schemaVersion: z.literal(7),
   athleteSkills: z.array(athleteSkillSchema), inheritanceRelations: z.array(inheritanceRelationSchema), inheritanceExclusions: z.array(inheritanceExclusionSchema) });
 export const workspaceSchema = z.strictObject({ ...workspaceFields, skills: z.array(skillDefinitionSchema), plans: z.array(routinePlanSchema), schemaVersion: z.literal(CURRENT_SCHEMA_VERSION),
   athleteSkills: z.array(athleteSkillSchema), inheritanceRelations: z.array(inheritanceRelationSchema), inheritanceExclusions: z.array(inheritanceExclusionSchema) });
@@ -191,6 +302,14 @@ export type WorkspaceV3 = z.infer<typeof workspaceV3Schema>;
 export type WorkspaceV4 = z.infer<typeof workspaceV4Schema>;
 export type WorkspaceV5 = z.infer<typeof workspaceV5Schema>;
 export type WorkspaceV6 = z.infer<typeof workspaceV6Schema>;
+export type WorkspaceV7 = z.infer<typeof workspaceV7Schema>;
+export type Competition = z.infer<typeof competitionSchema>;
+export type CompetitionChoices = z.infer<typeof competitionChoicesSchema>;
+export type CompetitionSnapshot = z.infer<typeof competitionSnapshotSchema>;
+export type CompetitionAthlete = z.infer<typeof competitionAthleteSchema>;
+export type CompetitionScenario = z.infer<typeof competitionScenarioSchema>;
+export type HistoricalSpring = z.infer<typeof historicalSpringSchema>;
+export type HistoricalParticipant = z.infer<typeof historicalParticipantSchema>;
 export type ReserveEntry = z.infer<typeof reserveEntrySchema>;
 export type Scenario = z.infer<typeof scenarioSchema>;
 export type InheritanceRelation = z.infer<typeof inheritanceRelationSchema>;

@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { skillDefinitionSchema } from '@teamgym/domain';
-import type { MergeLocation, WorkspaceChange, MergeConflict, MergeSide } from '@teamgym/domain';
+import { canonicalJson, skillDefinitionSchema } from '@teamgym/domain';
+import type { Competition, MergeLocation, WorkspaceChange, MergeConflict, MergeSide } from '@teamgym/domain';
 import { springDisplayName } from './spring-library';
 import { Icon } from './ui';
 import { Dialog } from './components';
 import { downloadDraft, workspaceSession } from './runtime';
+import { CompetitionRound, CompetitionRounds } from './competition-rounds';
+import { disciplineNames, formatCompetitionDate, springDisciplines } from './competition-model';
 import './workspace-review.css';
 
 const labels: Record<string, string> = {
@@ -98,6 +100,7 @@ function locationText(location: MergeLocation) {
     location.athlete,
     location.discipline && (labels[location.discipline] ?? location.discipline),
     location.skill,
+    location.competition,
     location.scenario,
     location.round && `${location.round}. omgang`,
   ]
@@ -200,7 +203,8 @@ const subjectName = (change: WorkspaceChange) =>
   change.path.at(-1) === 'name' &&
   typeof (change.source === 'local' ? change.local : change.remote) === 'string'
     ? String(change.source === 'local' ? change.local : change.remote)
-    : (change.location.athlete ??
+    : (change.location.competition ??
+      change.location.athlete ??
       change.location.scenario ??
       change.location.skill ??
       change.location.team ??
@@ -209,6 +213,63 @@ const subjectName = (change: WorkspaceChange) =>
 function changeLabel(change: WorkspaceChange) {
   return change.location.label === 'Vurdering, dato og ophav' ? 'Vurdering' : change.location.label;
 }
+function ReviewValue({ change, side, names, details = false }: {
+  change: WorkspaceChange; side: 'before' | MergeSide; names: Map<string, string>; details?: boolean;
+}) {
+  const namesBySide = change.competitionScenarios?.[side];
+  if (!namesBySide || !change[side]) return <Value value={change[side]} names={names} />;
+  const item = change[side] as Competition;
+  return (
+    <>
+      <span className="review-competition-value">
+        <strong>{item.name}</strong>
+        <span>{item.status === 'locked' ? 'Fastlåst' : 'Planlagt'}{item.date && ` · ${formatCompetitionDate(item.date)}`}</span>
+        {springDisciplines.map((discipline) => <span key={discipline}>
+          {disciplineNames[discipline]} · {namesBySide[discipline] ?? 'Scenarie mangler'}
+        </span>)}
+      </span>
+      {details && item.status === 'locked' && <CompetitionRounds tumbling={item.snapshot.tumbling} trampet={item.snapshot.trampet} />}
+    </>
+  );
+}
+
+function CompetitionConflictDetails({ change }: { change: WorkspaceChange }) {
+  if (!change.competitionScenarios) return null;
+  const local = change.local as Competition | undefined, remote = change.remote as Competition | undefined;
+  if (local?.status === 'locked' && remote?.status === 'locked') {
+    const changedRounds = springDisciplines.flatMap((discipline) => local.snapshot[discipline].rounds.flatMap((round, index) =>
+      canonicalJson(round) === canonicalJson(remote.snapshot[discipline].rounds[index]) ? [] : [{ discipline, index }]));
+    const rosterChanged = canonicalJson(local.snapshot.roster) !== canonicalJson(remote.snapshot.roster);
+    if (!changedRounds.length && !rosterChanged) return null;
+    return <section className="review-competition-details" aria-label="Forskelle i de fastlåste opstillinger">
+      {rosterChanged && <section>
+        <h4>Forskelle i holdlisten</h4>
+        <div className="review-competition-comparison">
+          {[local, remote].map((item, index) => <div key={index}><h5>{index === 0 ? 'Min udgave' : 'Filens udgave'}</h5>
+            <ol>{item.snapshot.roster.map((athlete) => <li key={athlete.id}>
+              {athlete.name}{athlete.discriminator && ` · ${athlete.discriminator}`}
+            </li>)}</ol>
+          </div>)}
+        </div>
+      </section>}
+      {changedRounds.map(({ discipline, index }) => <details key={`${discipline}-${index}`} open={changedRounds.length === 1}>
+        <summary>{disciplineNames[discipline]} · {index + 1}. omgang</summary>
+        <div className="review-competition-comparison">
+          {[local, remote].map((item, side) => <div key={side}>
+            <h5>{side === 0 ? 'Min udgave' : 'Filens udgave'}</h5>
+            <CompetitionRound round={item.snapshot[discipline].rounds[index]!} />
+          </div>)}
+        </div>
+      </details>)}
+    </section>;
+  }
+  const locked = local?.status === 'locked' ? local : remote?.status === 'locked' ? remote : null;
+  return locked && <details className="review-competition-details">
+    <summary>Fastlåste omgange</summary>
+    <CompetitionRounds tumbling={locked.snapshot.tumbling} trampet={locked.snapshot.trampet} />
+  </details>;
+}
+
 function ChangeRow({
   change,
   names,
@@ -225,19 +286,19 @@ function ChangeRow({
       </h4>
       <span className="review-change-kind">{changeKind(change)}</span>
       {side ? (
-        <Value value={side === 'local' ? change.local : change.remote} names={names} />
+        <ReviewValue change={change} side={side} names={names} details />
       ) : (
         <div className="review-versions">
           {(
             [
-              ['Før', change.before],
-              ['Min udgave', change.local],
-              ['Filens udgave', change.remote],
+              ['Før', 'before'],
+              ['Min udgave', 'local'],
+              ['Filens udgave', 'remote'],
             ] as const
           ).map(([label, value]) => (
             <div key={label}>
               <h5>{label}</h5>
-              <Value value={value} names={names} />
+              <ReviewValue change={change} side={value} names={names} details />
             </div>
           ))}
         </div>
@@ -603,10 +664,7 @@ export function WorkspaceReview({ applied }: { applied: () => void }) {
                                     {active.changes.length > 1 && (
                                       <span className="review-location">{locationText(change.location)}</span>
                                     )}
-                                    <Value
-                                      value={side === 'local' ? change.local : change.remote}
-                                      names={names}
-                                    />
+                                    <ReviewValue change={change} side={side} names={names} />
                                   </span>
                                 ))}
                               </span>
@@ -620,12 +678,13 @@ export function WorkspaceReview({ applied }: { applied: () => void }) {
                             </label>
                           ))}
                         </div>
+                        {active.changes.map((change) => <CompetitionConflictDetails key={change.id} change={change} />)}
                         <details className="review-base" open>
                           <summary>Før ændringerne</summary>
                           {active.changes.map((change) => (
                             <div key={change.id}>
                               <span className="review-field-label">{changeLabel(change)}</span>
-                              <Value value={change.before} names={names} />
+                              <ReviewValue change={change} side="before" names={names} />
                             </div>
                           ))}
                         </details>
@@ -642,7 +701,9 @@ export function WorkspaceReview({ applied }: { applied: () => void }) {
                       <p className="review-auto-note" role="status">
                         <Icon name="check" />
                         {active.consequence
-                          ? 'Vurderingen følger automatisk de valgte ændringer.'
+                          ? active.changes[0]?.location.competition
+                            ? 'Det valgte scenarie er fjernet. Konkurrencen beholder valget, så det kan erstattes i overblikket.'
+                            : 'Vurderingen følger automatisk de valgte ændringer.'
                           : 'Disse ændringer passer sammen.'}
                       </p>
                       {active.changes.map((change) => (

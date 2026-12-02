@@ -1,3 +1,4 @@
+import { workspaceV7 } from '../fixtures/legacy-workspace';
 import { describe, expect, it } from 'vitest';
 import {
   chooseInheritanceSource,
@@ -81,7 +82,7 @@ function v1(workspace: Workspace) {
       void _approval;
       return old;
     }),
-    plans: rest.plans.map((plan) => ({ ...plan, tumbling: plan.tumbling[0]!.rounds.map(legacyRound), trampet: plan.trampet[0]!.rounds.map(legacyRound) })),
+    plans: workspaceV7(workspace).plans.map((plan) => ({ ...plan, tumbling: plan.tumbling[0]!.rounds.map(legacyRound), trampet: plan.trampet[0]!.rounds.map(legacyRound) })),
     schemaVersion: 1,
     athleteSkills: workspace.athleteSkills.map(({ assessmentOrigin: _origin, ...item }) => {
       void _origin;

@@ -1,5 +1,6 @@
+import { workspaceV7 } from '../fixtures/legacy-workspace';
 import { describe, expect, it } from 'vitest';
-import { createTeam, createWorkspace, registerAthleteSkill, serializeWorkspace, skillIdentity, workspacePayload, renameScenario, setRoundReserves } from '@teamgym/domain';
+import { createCompetition, createTeam, createWorkspace, registerAthleteSkill, serializeWorkspace, skillIdentity, workspacePayload, renameScenario, setRoundReserves } from '@teamgym/domain';
 import { syntheticWorkspace } from '../fixtures/synthetic-workspace';
 import { scenarioWorkspace } from '../fixtures/scenario-workspace';
 import { registerSpringBatch, springFoundation, springLibrary } from '../../apps/web/src/spring-library';
@@ -148,6 +149,40 @@ describe('kladde uden filplacering', () => {
 });
 
 describe('lokal kopi med fælles Drive-basis', () => {
+  it('opgraderer en lokal format 7-kopi og fletter mod den præcise kilde uden upload før Gem', async () => {
+    const source = server();
+    const base = scenarioWorkspace();
+    const plan = base.plans[0]!;
+    const draft = renameScenario(base, plan.id, 'tumbling', plan.tumbling[1]!.id, 'Plan B lokalt');
+    const original = JSON.stringify({
+      format: 'teamgym-local-copy', version: 1, workspace: workspaceV7(draft),
+      origin: { fileId: 'file', base: workspaceV7(base) },
+    }, null, 2);
+    const remote = createCompetition(base, plan.id, { name: 'Syntetisk stævne', date: null,
+      choices: { tumbling: plan.tumbling[0]!.id, trampet: plan.trampet[0]!.id } }).workspace;
+    source.replaceBytes(serializeWorkspace(remote));
+    const session = new WorkspaceSession(source.client());
+    session.startNew(createWorkspace());
+    const previous = session.exportDraft();
+    const local = await readLocalFile(new File([original], 'lokal.json'));
+    session.adoptLocal(local, true);
+    expect(session.exportOriginal()).toBe(original);
+    session.cancelMigration();
+    expect(session.exportDraft()).toBe(previous);
+    session.adoptLocal(local, true);
+    session.acceptMigration(true);
+    expect(session.snapshot().local?.origin?.base).toEqual(base);
+    await session.beginCopyReview(await source.client().read('file'));
+    expect(session.snapshot().review?.result?.status).toBe('valid');
+    expect(await session.applyReview()).toBe(true);
+    expect(session.snapshot().draft?.plans[0]).toMatchObject({
+      tumbling: [{ name: 'Plan A' }, { name: 'Plan B lokalt' }], competitions: remote.plans[0]!.competitions,
+    });
+    expect(source.puts).toBe(0);
+    await session.save();
+    expect(source.puts).toBe(1);
+    expect((await source.client().read('file')).workspace.plans[0]!.tumbling[1]!.name).toBe('Plan B lokalt');
+  });
   it('gennemgår uafhængige ændringer og skifter først til Drive-kladde efter anvendelse', async () => {
     const source = server();
     const target = await source.client().read('file');
@@ -269,7 +304,8 @@ describe('lokal sessionsgemning', () => {
 function withoutAmbitions(workspace: ReturnType<typeof createWorkspace>) {
   const strip = (scenarios: typeof workspace.plans[number]['tumbling']) =>
     scenarios.map((scenario) => ({ ...scenario, rounds: scenario.rounds.map((round) => ({ ...round, entries: round.entries.map(({ plannedSkillId: _planned, ...entry }) => { void _planned; return entry; }) })) }));
-  return { ...workspace, skills: legacySkills(workspace), schemaVersion: 4, plans: workspace.plans.map((plan) => ({ ...plan, tumbling: strip(plan.tumbling), trampet: strip(plan.trampet) })) };
+  const legacy = workspaceV7(workspace);
+  return { ...legacy, skills: legacySkills(workspace), schemaVersion: 4, plans: legacy.plans.map((plan) => ({ ...plan, tumbling: strip(plan.tumbling), trampet: strip(plan.trampet) })) };
 }
 
 function legacySkills(workspace: ReturnType<typeof createWorkspace>) {
@@ -284,17 +320,18 @@ function legacySkills(workspace: ReturnType<typeof createWorkspace>) {
 function withoutSpots(workspace: ReturnType<typeof createWorkspace>) {
   const strip = (scenarios: typeof workspace.plans[number]['tumbling']) =>
     scenarios.map((scenario) => ({ ...scenario, rounds: scenario.rounds.map((round) => ({ ...round, entries: round.entries.map(({ plannedSpot: _spot, plannedSkillId: _planned, ...entry }) => { void _spot; void _planned; return entry; }) })) }));
-  return { ...workspace, skills: legacySkills(workspace), schemaVersion: 3, plans: workspace.plans.map((plan) => ({ ...plan, tumbling: strip(plan.tumbling), trampet: strip(plan.trampet) })) };
+  const legacy = workspaceV7(workspace);
+  return { ...legacy, skills: legacySkills(workspace), schemaVersion: 3, plans: legacy.plans.map((plan) => ({ ...plan, tumbling: strip(plan.tumbling), trampet: strip(plan.trampet) })) };
 }
 
-describe.each([1, 2, 3, 4, 5])('format %i migration på den faktisk læste basis', (version) => {
+describe.each([1, 2, 3, 4, 5, 7])('format %i migration på den faktisk læste basis', (version) => {
   function legacy() {
     const source = server();
     const fixture = syntheticWorkspace();
     const { inheritanceRelations: _relations, inheritanceExclusions: _exclusions, ...rest } = withoutSpots(fixture.workspace);
     void _relations; void _exclusions;
     const legacyV1 = { ...rest, plans: rest.plans.map((plan) => ({ ...plan, tumbling: plan.tumbling[0]!.rounds.map(({ reserves: _reserves, ...round }) => { void _reserves; return round; }), trampet: plan.trampet[0]!.rounds.map(({ reserves: _reserves, ...round }) => { void _reserves; return round; }) })), schemaVersion: 1, athleteSkills: rest.athleteSkills.map(({ assessmentOrigin: _origin, ...item }) => { void _origin; return item; }) };
-    const original = JSON.stringify(version === 1 ? legacyV1 : version === 2 ? { ...withoutSpots(fixture.workspace), schemaVersion: 2, plans: legacyV1.plans } : version === 3 ? withoutSpots(fixture.workspace) : version === 4 ? withoutAmbitions(fixture.workspace) : { ...fixture.workspace, schemaVersion: 5, skills: legacySkills(fixture.workspace) });
+    const original = JSON.stringify(version === 1 ? legacyV1 : version === 2 ? { ...withoutSpots(fixture.workspace), schemaVersion: 2, plans: legacyV1.plans } : version === 3 ? withoutSpots(fixture.workspace) : version === 4 ? withoutAmbitions(fixture.workspace) : version === 5 ? { ...workspaceV7(fixture.workspace), schemaVersion: 5, skills: legacySkills(fixture.workspace) } : workspaceV7(fixture.workspace));
     source.replaceBytes(original);
     return { source, original };
   }
@@ -310,14 +347,14 @@ describe.each([1, 2, 3, 4, 5])('format %i migration på den faktisk læste basis
     expect(session.exportOriginal()).toBe(original);
     session.cancelMigration(); expect(session.snapshot().draft).toBeNull();
     await session.open('file'); session.acceptMigration();
-    expect(session.snapshot().draft?.schemaVersion).toBe(7);
+    expect(session.snapshot().draft?.schemaVersion).toBe(8);
     expect(session.snapshot().draft?.plans.flatMap((plan) => [...plan.tumbling, ...plan.trampet]).flatMap((scenario) => scenario.rounds).flatMap((round) => round.entries).every((entry) => entry.plannedSpot === null && entry.plannedSkillId === null && entry.athleteId !== null)).toBe(true);
     expect(session.snapshot().loaded?.basis).toEqual(basis);
     expect(session.dirty()).toBe(true);
     expect(source.puts).toBe(0); expect(source.bytes).toBe(original);
     await session.save();
     expect(source.conditions).toEqual(['"2"']);
-    expect(JSON.parse(source.bytes).schemaVersion).toBe(7);
+    expect(JSON.parse(source.bytes).schemaVersion).toBe(8);
     expect(session.dirty()).toBe(false);
   });
   it('annulleret migration og afvist nyere/beskadiget fil bevarer en eksisterende kladde', async () => {
@@ -326,7 +363,7 @@ describe.each([1, 2, 3, 4, 5])('format %i migration på den faktisk læste basis
     const { original } = legacy(); source.replaceBytes(original);
     await session.open('file', true); session.cancelMigration();
     expect(session.exportDraft()).toBe(draft);
-    for (const bytes of ['{', JSON.stringify({ ...createWorkspace(), schemaVersion: 8 }), JSON.stringify({ ...createWorkspace(), schemaVersion: 99 })]) {
+    for (const bytes of ['{', JSON.stringify({ ...createWorkspace(), schemaVersion: 9 }), JSON.stringify({ ...createWorkspace(), schemaVersion: 99 })]) {
       source.replaceBytes(bytes); await session.open('file', true); expect(session.exportDraft()).toBe(draft);
     }
     expect(source.puts).toBe(0);
@@ -334,7 +371,7 @@ describe.each([1, 2, 3, 4, 5])('format %i migration på den faktisk læste basis
   it('migration med læseadgang kan eksporteres, men ikke overskrive originalen', async () => {
     const { source, original } = legacy(); source.setWritable(false);
     const session = new WorkspaceSession(source.client()); await session.open('file'); session.acceptMigration();
-    expect(JSON.parse(session.exportDraft()).schemaVersion).toBe(7);
+    expect(JSON.parse(session.exportDraft()).schemaVersion).toBe(8);
     expect(session.exportOriginal()).toBe(original);
     await session.save(); expect(source.puts).toBe(0); expect(source.bytes).toBe(original);
   });
@@ -652,18 +689,18 @@ describe('samlet scenariesamling med reserver', () => {
     const draft = session.exportDraft(); source.external(); const newer = source.bytes;
     await session.save(); expect(session.snapshot().state).toBe('conflict'); expect(session.exportDraft()).toBe(draft); expect(source.bytes).toBe(newer);
   });
-  it.each([3, 4])('gennemgang fletter en nyere fil i format %i mod den migrerede basis og gemmer format 7', async (version) => {
+  it.each([3, 4, 7])('gennemgang fletter en nyere fil i format %i mod den migrerede basis og gemmer format 8', async (version) => {
     const { source, session } = await scenarios(); const workspace = session.snapshot().draft!; const plan = workspace.plans[0]!;
     session.edit(renameScenario(workspace, plan.id, 'tumbling', plan.tumbling[1]!.id, 'B lokalt'));
     const remote = renameScenario(workspace, plan.id, 'tumbling', plan.tumbling[0]!.id, 'A eksternt');
-    source.replaceBytes(JSON.stringify(version === 3 ? withoutSpots(remote) : withoutAmbitions(remote))); const legacy = source.bytes;
+    source.replaceBytes(JSON.stringify(version === 3 ? withoutSpots(remote) : version === 4 ? withoutAmbitions(remote) : workspaceV7(remote))); const legacy = source.bytes;
     await session.beginReview();
     expect(session.snapshot().review?.result?.status).toBe('valid');
     expect(await session.applyReview()).toBe(true);
     expect(session.snapshot().draft?.plans[0]!.tumbling.map((item) => item.name).slice(0, 2)).toEqual(['A eksternt', 'B lokalt']);
     expect(session.snapshot().state).toBe('changed'); expect(source.puts).toBe(0); expect(source.bytes).toBe(legacy);
     await session.save();
-    expect(JSON.parse(source.bytes).schemaVersion).toBe(7); expect(session.dirty()).toBe(false);
+    expect(JSON.parse(source.bytes).schemaVersion).toBe(8); expect(session.dirty()).toBe(false);
   });
   it('gennemgang fletter en ekstern format 6-fil med uafklaret skruefordeling som out', async () => {
     const { source, session } = await scenarios(); const workspace = session.snapshot().draft!; const plan = workspace.plans[0]!;
@@ -672,7 +709,7 @@ describe('samlet scenariesamling med reserver', () => {
       twistDistribution: [1, 0], apparatus: 'trampet' as const, takeoff: 'two-feet' as const, landing: 'feet' as const, variant: {} };
     const remote = registerAthleteSkill(workspace, workspace.athletes[0]!.id,
       { id: 'syntetisk-dobbelt-180', name: 'Syntetisk dobbelt 180', archived: false, discipline: 'trampet', jump }).workspace;
-    source.replaceBytes(JSON.stringify({ ...remote, schemaVersion: 6,
+    source.replaceBytes(JSON.stringify({ ...workspaceV7(remote), schemaVersion: 6,
       skills: remote.skills.map((skill) => skill.id === 'syntetisk-dobbelt-180' && skill.discipline === 'trampet' ? { ...skill, jump: { ...skill.jump, twistDistribution: [] } } : skill) }));
     await session.beginReview();
     expect(session.snapshot().review?.result?.status).toBe('valid');
@@ -682,7 +719,7 @@ describe('samlet scenariesamling med reserver', () => {
     expect(skill.discipline === 'trampet' && skill.jump.twistDistribution).toEqual([0, 1]);
     expect(merged.plans[0]!.tumbling[1]!.name).toBe('B lokalt');
     await session.save();
-    expect(JSON.parse(source.bytes).schemaVersion).toBe(7);
+    expect(JSON.parse(source.bytes).schemaVersion).toBe(8);
   });
   it('gennemgang afviser en nyere fil i format 1 eller 2 uden at ændre kladden', async () => {
     const { source, session } = await scenarios(); add(session); const draft = session.exportDraft();

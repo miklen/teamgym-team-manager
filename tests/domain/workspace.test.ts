@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createAthlete, diagnoseWorkspace, moveAthlete, moveRoundFirst, parseWorkspace, registerAthleteSkill, roundStability,
+import { createAthlete, diagnoseWorkspace, migrateWorkspace, moveAthlete, moveRoundFirst, parseWorkspace, registerAthleteSkill, roundStability,
   serializeWorkspace, setArchived, setRoundEntries, updateAssessment, validateWorkspace, workspacePayload, WorkspaceFormatError } from '@teamgym/domain';
+import type { Competition } from '@teamgym/domain';
 import { binding, limits, rhythmSkill, syntheticWorkspace, tumblingSkill } from '../fixtures/synthetic-workspace';
+import { workspaceV7 } from '../fixtures/legacy-workspace';
 
 describe('fælles fil og seks vedvarende omgange', () => {
   it('bevarer to hold med forskellige bindinger og alle tre discipliners data gennem round-trip', () => {
@@ -29,7 +31,7 @@ describe('fælles fil og seks vedvarende omgange', () => {
 
   it('afviser nyere og ældre ukendte skemaer og ændrer aldrig originalen', () => {
     const { workspace } = syntheticWorkspace();
-    for (const [version, code] of [[8, 'newer-schema'], [0, 'migration-required']] as const) {
+    for (const [version, code] of [[9, 'newer-schema'], [0, 'migration-required']] as const) {
       const original = JSON.stringify({ ...workspace, schemaVersion: version });
       try { parseWorkspace(original); throw new Error('Skulle afvises'); }
       catch (error) { expect(error).toBeInstanceOf(WorkspaceFormatError); expect((error as WorkspaceFormatError).code).toBe(code); }
@@ -69,6 +71,84 @@ describe('fælles fil og seks vedvarende omgange', () => {
     expect(workspacePayload(after)).toBe(workspacePayload(workspace));
     after.athletes = after.athletes.map((athlete, index) => index === 0 ? { ...athlete, name: 'Ændret syntetisk navn' } : athlete);
     expect(workspacePayload(after)).not.toBe(workspacePayload(workspace));
+  });
+});
+
+describe('konkurrencer i arbejdsrumsfilen', () => {
+  function fixture() {
+    const { workspace } = syntheticWorkspace();
+    const plan = workspace.plans[0]!;
+    const planned: Competition = {
+      id: 'competition-planned', name: 'Syntetisk stævne', date: '2026-11-05', status: 'planned',
+      choices: { tumbling: 'deleted-scenario', trampet: plan.trampet[0]!.id },
+    };
+    const locked: Extract<Competition, { status: 'locked' }> = {
+      id: 'competition-locked', name: 'Syntetisk historik', date: null, status: 'locked', lockedAt: '2026-11-05T13:00:00Z',
+      snapshot: {
+        roster: [{ id: 'historical-athlete', name: 'Syntetisk gymnast', discriminator: 'J' }],
+        tumbling: { id: 'historical-tumbling', name: 'Tidligere Bane', discipline: 'tumbling',
+          rounds: [{ id: 'ht1', entries: [{ id: 'hp1', role: 'counting', spring: null,
+            athlete: { id: 'historical-athlete', name: 'Syntetisk gymnast', discriminator: 'J', status: 'active' } }], reserves: [] },
+          { id: 'ht2', entries: [], reserves: [] }, { id: 'ht3', entries: [], reserves: [] }] },
+        trampet: { id: 'historical-trampet', name: 'Tidligere Trampet', discipline: 'trampet',
+          rounds: [{ id: 'hv1', entries: [], reserves: [] }, { id: 'hv2', entries: [], reserves: [] }, { id: 'hv3', entries: [], reserves: [] }] },
+      },
+    };
+    plan.competitions = [planned, locked];
+    return { workspace, plan, planned, locked };
+  }
+
+  it('bevarer planlagt scenarie-id efter sletning og selvstændig historik gennem filrundtur', () => {
+    const { workspace } = fixture();
+    expect(parseWorkspace(serializeWorkspace(workspace))).toEqual(workspace);
+  });
+
+  it('sammenligner konkurrencer uden fysisk listeorden, mens de gemte poster rundtripper', () => {
+    const { workspace } = fixture();
+    const reordered = structuredClone(workspace);
+    reordered.plans[0]!.competitions.reverse();
+    expect(workspacePayload(reordered)).toBe(workspacePayload(workspace));
+    expect(parseWorkspace(serializeWorkspace(reordered))).toEqual(reordered);
+  });
+
+  it('afviser ugyldige metadata, duplikerede id’er og scenarier fra en anden holdplan eller disciplin', () => {
+    const { workspace, plan, planned } = fixture();
+    for (const changes of [{ name: ' Stævne ' }, { name: '' }, { date: '2026-02-29' }, { id: 'id med mellemrum' },
+      { choices: { tumbling: 'deleted-scenario', trampet: 'deleted-scenario' } },
+      { choices: { ...planned.choices, tumbling: workspace.athletes[0]!.id } },
+      { choices: { ...planned.choices, tumbling: plan.trampet[0]!.id, trampet: 'deleted-trampet' } },
+      { choices: { ...planned.choices, tumbling: workspace.plans[1]!.tumbling[0]!.id } }]) {
+      plan.competitions = [{ ...planned, ...changes }];
+      expect(() => validateWorkspace(workspace)).toThrow();
+    }
+    plan.competitions = [planned, planned];
+    expect(() => validateWorkspace(workspace)).toThrow('Identiteter');
+  });
+
+  it('afviser ufuldstændig historik, forkert disciplin og deltagere uden konsistent historisk status', () => {
+    const { workspace, plan, locked } = fixture();
+    const round = locked.snapshot.tumbling.rounds[0];
+    for (const malformed of [
+      { ...locked, snapshot: { ...locked.snapshot, roster: [] } },
+      { ...locked, snapshot: { ...locked.snapshot, tumbling: { ...locked.snapshot.tumbling, rounds: [round] } } },
+      { ...locked, snapshot: { ...locked.snapshot, tumbling: { ...locked.snapshot.tumbling, discipline: 'trampet' } } },
+      { ...locked, choices: { tumbling: 'unused', trampet: 'unused-too' } },
+    ]) {
+      expect(() => validateWorkspace({ ...workspace, plans: [{ ...plan, competitions: [malformed] }, workspace.plans[1]] })).toThrow();
+    }
+  });
+
+  it('migrerer format 7 deterministisk og bevarer alle eksisterende felter, id’er og rækkefølger', () => {
+    const { workspace } = syntheticWorkspace();
+    const original = workspaceV7(workspace);
+    const bytes = JSON.stringify(original);
+    const migrated = migrateWorkspace(original);
+    expect(migrated.schemaVersion).toBe(8);
+    expect(migrated.plans.map((plan) => plan.competitions)).toEqual([[], []]);
+    expect(workspaceV7(migrated)).toEqual(original);
+    expect(migrateWorkspace(JSON.parse(bytes))).toEqual(migrated);
+    expect(JSON.stringify(original)).toBe(bytes);
+    expect(() => migrateWorkspace({ ...workspace, schemaVersion: 7 })).toThrow();
   });
 });
 

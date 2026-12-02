@@ -14,6 +14,12 @@ import type {
   RoutinePlan,
   RulesetBinding,
   InheritanceRelation,
+  Competition,
+  CompetitionAthlete,
+  CompetitionScenario,
+  CompetitionSnapshot,
+  HistoricalParticipant,
+  HistoricalSpring,
 } from './schema';
 
 export type MergeRole = 'identity' | 'value' | 'atomic' | 'collection' | 'ordered' | 'derived' | 'metadata';
@@ -182,6 +188,51 @@ const stability: MergePolicy = {
   ...value('Sikkerhed', 'assessment'),
   variants: [1, 2, 3, 4, 5].map(() => value('Sikkerhed')),
 };
+const historicalAthleteFields = { id: identity(), name: value('Navn'), discriminator: value('Kendetegn') };
+const historicalParticipant = object<HistoricalParticipant>('Gymnast på pladsen', {
+  ...historicalAthleteFields, status: value('Gymnastens status'),
+});
+const historicalSpring = object<HistoricalSpring>('Historisk spring', {
+  id: identity(), discipline: identity(), name: value('Springnavn'), executionIdentity: identity(), registrationId: identity(),
+  status: value('Springets status'),
+  assessment: object<NonNullable<HistoricalSpring['assessment']>>('Historisk vurdering', {
+    stability: { role: 'value', label: 'Sikkerhed', variants: stability.variants! },
+    assessedAt: value('Vurderingsdato'),
+    origin: {
+      role: 'value', label: 'Historisk vurderingsophav', discriminator: 'kind', variantTags: ['own', 'inherited'],
+      variants: [
+        object('Egen vurdering', { kind: identity() }),
+        object('Arvet vurdering', { kind: identity(), sourceId: identity(), sourceName: value('Kildens springnavn') }),
+      ],
+    },
+  }),
+});
+const historicalPlace = { id: identity(), role: value('Rolle'), athlete: historicalParticipant, spring: historicalSpring };
+const historicalRound = object<CompetitionScenario['rounds'][number]>('Historisk omgang', {
+  id: identity(),
+  entries: list('Historiske deltagere i springrækkefølge', object('Udførende', historicalPlace)),
+  reserves: list('Historiske reserver i prioriteret rækkefølge', object('Reserve', historicalPlace)),
+});
+const historicalScenario = object<CompetitionScenario>('Historisk scenarie', {
+  id: identity(), name: value('Scenarienavn'), discipline: identity(),
+  rounds: { role: 'ordered', label: 'Historiske omgange i konkurrencerækkefølge', items: [historicalRound, historicalRound, historicalRound] },
+});
+const competitionFields = { id: identity(), name: value('Konkurrencenavn'), date: value('Konkurrencedato'), status: value('Status') };
+const competition: MergePolicy = {
+  role: 'atomic', label: 'Konkurrence', discriminator: 'status', variantTags: ['planned', 'locked'],
+  variants: [
+    object<Extract<Competition, { status: 'planned' }>>('Planlagt konkurrence', {
+      ...competitionFields, choices: object('Valgte scenarier', { tumbling: identity(), trampet: identity() }),
+    }),
+    object<Extract<Competition, { status: 'locked' }>>('Fastlåst konkurrence', {
+      ...competitionFields, lockedAt: value('Fastlåst tidspunkt'),
+      snapshot: object<CompetitionSnapshot>('Fastlåst historik', {
+        roster: list('Historisk holdliste i visningsrækkefølge', object<CompetitionAthlete>('Gymnast', historicalAthleteFields)),
+        tumbling: historicalScenario, trampet: historicalScenario,
+      }),
+    }),
+  ],
+};
 export const workspaceMergePolicy = object<Workspace>('Arbejdsrum', {
   format: identity(),
   schemaVersion: identity(),
@@ -255,6 +306,7 @@ export const workspaceMergePolicy = object<Workspace>('Arbejdsrum', {
       bindingFingerprint: value('Planens regelgrundlag'),
       tumbling: list('Bane', scenario, ['id'], true),
       trampet: list('Trampet', scenario, ['id'], true),
+      competitions: list('Konkurrencer', competition, ['id']),
     }),
     ['id'],
   ),

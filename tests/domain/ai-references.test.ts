@@ -5,7 +5,7 @@ import { DK_V1, DK_V2, REG_V1 } from '@teamgym/rules';
 import { aiReferenceData } from '../../scripts/ai-reference-data';
 import { syntheticWorkspace } from '../fixtures/synthetic-workspace';
 
-it('udgiver format 7 og de installerede pakkers faktiske opslag uden arbejdsrumsdata', () => {
+it('udgiver format 8 og de installerede pakkers faktiske opslag uden arbejdsrumsdata', () => {
   const { structure, catalog } = aiReferenceData();
   const base = new URL('../../apps/web/public/teamgym-data-entry/references/', import.meta.url);
   expect(JSON.parse(readFileSync(new URL(`structure-v${CURRENT_SCHEMA_VERSION}.json`, base), 'utf8'))).toEqual(structure);
@@ -14,6 +14,7 @@ it('udgiver format 7 og de installerede pakkers faktiske opslag uden arbejdsrums
   expect(structure.jsonSchema).toMatchObject({ properties: {
     schemaVersion: { const: CURRENT_SCHEMA_VERSION },
     skills: { type: 'array' },
+    plans: { items: { properties: { competitions: { type: 'array' } } } },
   } });
   expect(validateWorkspace(syntheticWorkspace().workspace).schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
   for (const [index, rulePackage] of [DK_V1, DK_V2, REG_V1].entries()) {

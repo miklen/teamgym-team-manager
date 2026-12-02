@@ -1,10 +1,11 @@
 import { expect, test } from './test';
 import AxeBuilder from '@axe-core/playwright';
-import { deleteScenario, renameTeam, updateAssessment } from '@teamgym/domain';
+import { createCompetition, deleteScenario, lockCompetition, previewCompetitionLock, renameTeam, updateAssessment } from '@teamgym/domain';
 import { openWorkspace } from './drive-fixture';
 import { syntheticWorkspace } from '../fixtures/synthetic-workspace';
 import { largeMergeWorkspace } from '../fixtures/large-merge-workspace';
 import { scenarioWorkspace } from '../fixtures/scenario-workspace';
+import { competitionWorkspace } from '../fixtures/competition-workspace';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 async function localRename(page: import('@playwright/test').Page, name = 'Lokalt navn') {
@@ -12,6 +13,38 @@ async function localRename(page: import('@playwright/test').Page, name = 'Lokalt
   await page.getByLabel('Holdnavn').fill(name);
   await page.getByRole('button', { name: 'Opdater', exact: true }).click();
 }
+
+test('konflikt mellem fastlåste konkurrencer viser den berørte omgang i begge udgaver', async ({ page }) => {
+  const fixture = competitionWorkspace();
+  const { workspace, competitionId } = createCompetition(fixture.workspace, fixture.planId, {
+    name: 'Syntetisk mesterskab', date: null, choices: fixture.choices,
+  }, fixture.environment);
+  const source = await openWorkspace(page, workspace);
+  await page.getByRole('link', { name: 'Konkurrenceoverblik', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Konkurrence', exact: true }).selectOption(competitionId);
+  await page.getByRole('button', { name: 'Fastlås konkurrence', exact: true }).click();
+  await page.getByRole('button', { name: 'Bekræft fastlåsning', exact: true }).click();
+  const remote = structuredClone(workspace);
+  remote.plans[0]!.tumbling[0]!.rounds[0].entries.reverse();
+  const locked = lockCompetition(remote, fixture.planId, previewCompetitionLock(remote, fixture.planId, competitionId), fixture.environment);
+  source.external(locked);
+  await page.getByRole('button', { name: 'Gennemgå ændringer', exact: true }).click();
+  const review = page.getByRole('dialog');
+  await expect(review).toContainText('Syntetisk mesterskab');
+  await expect(review).toContainText('Syntetisk hold A');
+  await expect(review).toContainText('Trampet · Trampet A');
+  await expect(review).toContainText('Fastlåst');
+  const comparison = review.getByRole('region', { name: 'Forskelle i de fastlåste opstillinger' });
+  await expect(comparison.getByText('Bane · 1. omgang', { exact: true })).toBeVisible();
+  const lineups = comparison.getByRole('list', { name: 'Udførende i springrækkefølge' });
+  await expect(lineups.first().getByRole('listitem').first()).toContainText('Maja Test');
+  await expect(lineups.last().getByRole('listitem').first()).toContainText('Syntetisk gymnast 6');
+  await review.getByRole('radio', { name: 'Filens udgave', exact: true }).check();
+  await review.getByRole('button', { name: 'Brug disse ændringer' }).click();
+  await expect(review).toHaveCount(0);
+  expect(source.puts).toBe(0);
+  expect(source.failures).toEqual([]);
+});
 
 test('forenelig nyere fil gennemgås og anvendes uden upload, derefter separat gemning', async ({ page }) => {
   const source = await openWorkspace(page);

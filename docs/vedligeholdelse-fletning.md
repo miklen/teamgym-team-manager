@@ -149,6 +149,14 @@ Eksempel på samtidige kommandoer: `renameTeam(B, hold, navn)` og `updateAssessm
 
 **Tests:** `tests/domain/workspace-merge.test.ts` (omgangenes rækkefølge i begge fletteretninger), `tests/domain/scenarios.test.ts` (`moveRound`), `tests/domain/routine-ambitions.test.ts` og `tests/domain/reg-fixtures.test.ts` (positionsbestemt rolle).
 
+### Konkurrenceoverblik
+
+Format 8 tilføjer `plans[*].competitions`. Migration fra format 7 tilføjer en tom liste under hver holdplan med de eksisterende id'er og rækkefølger bevaret. Samlingen sammenlignes efter konkurrence-id. Placeringen i listen har ingen fælles betydning. Visningen sorterer på dato, navn og id. Midlertidige scenarievalg og sortering af gymnaster lever i appens visningstilstand.
+
+Navn, dato, disciplinernes scenarievalg og fastlåsning er én atomisk værdi pr. konkurrence. Identiske fastlåsninger samles med det tidligste tidspunkt. Forskellige samtidige valg af samme konkurrence kræver ét konfliktvalg, mens forskellige konkurrence-id'er kan flettes uafhængigt. Formularer bruger domænekommandoerne.
+
+Planlagte valg peger på et scenarie i holdplanens rette disciplin. Når en samtidig ændring og sletning efterlader et manglende scenarie, beholder den flettede konkurrence id'et og gennemgangen viser hold, konkurrence, disciplin og det fjernede scenarie. Den fastlåste historik bevarer egne navne, identiteter, holdliste, omgangs-, plads- og reserveorden samt spring og vurderinger uafhængigt af levende kilder. Gennemgangen viser de berørte historiske omgange side om side. Deltagelsestal og antal udførende omgange med lav sikkerhed afledes af den viste opstilling efter fletning.
+
 ## Sessionens levetid og gemning
 
 ### DK-regelpakke 1.1.0

@@ -1,6 +1,6 @@
 import { canonicalJson, skillIdentity } from './identity';
 import { validateWorkspace } from './workspace';
-import type { Workspace } from './schema';
+import type { Competition, SpringDiscipline, Workspace } from './schema';
 import { checkMergePolicy, workspaceMergePolicy } from './merge-policy';
 import type { MergePolicy } from './merge-policy';
 import { retainedApparatusMix, workspaceRoundApparatus } from './round-apparatus';
@@ -20,6 +20,7 @@ export interface MergeLocation {
   discipline: string | null;
   scenario: string | null;
   round: number | null;
+  competition?: string;
 }
 export interface WorkspaceChange {
   id: string;
@@ -30,6 +31,7 @@ export interface WorkspaceChange {
   before: unknown;
   local: unknown;
   remote: unknown;
+  competitionScenarios?: Record<'before' | 'local' | 'remote', Record<SpringDiscipline, string | null>>;
 }
 export interface MergeConflict {
   id: string;
@@ -91,10 +93,22 @@ function references(value: unknown, result = new Set<string>()): Set<string> {
   if (Array.isArray(value)) for (const item of value) references(item, result);
   else if (value && typeof value === 'object')
     for (const [key, item] of Object.entries(value)) {
+      if (key === 'competitions' || key === 'snapshot') continue;
       if ((key.endsWith('Id') || key === 'id') && typeof item === 'string') result.add(item);
       else references(item, result);
     }
   return result;
+}
+
+function competitionContent(value: unknown) {
+  if (at(value, 'status') !== 'locked') return value;
+  const { lockedAt, ...content } = record(value);
+  void lockedAt;
+  return content;
+}
+
+function isCompetitionPath(path: readonly string[]) {
+  return path.length === 4 && path[0] === 'plans' && path[2] === 'competitions';
 }
 
 /** Ren trevejssammenligning. Blokerede resultater har med vilje ingen kandidat. */
@@ -125,7 +139,7 @@ export function mergeWorkspace(
     function index(value: unknown) {
       if (!value || typeof value !== 'object') return;
       if ('id' in value && typeof value.id === 'string') byId.set(value.id, record(value));
-      for (const item of Object.values(value)) index(item);
+      for (const [key, item] of Object.entries(value)) if (key !== 'snapshot') index(item);
     }
     for (const workspace of all) index(workspace);
     // Transitive referencer slås op i basis først, så fletteretningen ikke afgør, hvilken sides udgave der bruges.
@@ -133,7 +147,7 @@ export function mergeWorkspace(
     function indexStable(value: unknown) {
       if (!value || typeof value !== 'object') return;
       if ('id' in value && typeof value.id === 'string') stableById.set(value.id, record(value));
-      for (const item of Object.values(value)) indexStable(item);
+      for (const [key, item] of Object.entries(value)) if (key !== 'snapshot') indexStable(item);
     }
     for (const workspace of [remote, local, base]) indexStable(workspace);
     const inputKey = canonicalJson([base, local, remote, context.fingerprint]);
@@ -171,6 +185,7 @@ export function mergeWorkspace(
           result.discipline = String(entity.discipline);
         }
         if ('bindingFingerprint' in entity) result.teamId = String(entity.teamId);
+        if (isCompetitionPath(path) && id === path[3]) result.competition = String(entity.name);
       }
       if (result.teamId) result.team = String(byId.get(result.teamId)?.name ?? 'Fjernet hold');
       for (const workspace of [remote, local, base])
@@ -211,9 +226,19 @@ export function mergeWorkspace(
         localChanged: lb,
         remoteChanged: rb,
         entities: path.filter((part) => byId.has(part)),
-        refs: references([b, l, r]),
+        refs: isCompetitionPath(path) ? new Set() : references([b, l, r]),
         different: !equal(semantic(l), semantic(r)),
       };
+      if (isCompetitionPath(path)) {
+        const scenarioNames = (workspace: Workspace, value: unknown) => {
+          const item = value as Competition | undefined;
+          const plan = workspace.plans.find((plan) => plan.id === path[1]);
+          const name = (discipline: SpringDiscipline) => item?.status === 'locked' ? item.snapshot[discipline].name
+            : plan?.[discipline].find((scenario) => scenario.id === item?.choices[discipline])?.name ?? null;
+          return { tumbling: name('tumbling'), trampet: name('trampet') };
+        };
+        u.competitionScenarios = { before: scenarioNames(base, b), local: scenarioNames(local, l), remote: scenarioNames(remote, r) };
+      }
       if (path.at(-1)?.endsWith('Id'))
         for (const value of [b, l, r]) if (typeof value === 'string') u.refs.add(value);
       for (const id of [...u.refs]) {
@@ -229,6 +254,15 @@ export function mergeWorkspace(
       // Tid og begrundelse er evidens, ikke en ny springidentitet.
       if (path.at(-1) === 'sharedConnectionApproval' && b === null)
         return unit(b, l, r, path, node, (v) => v === null ? null : at(v, 'executionIdentity'));
+      if (isCompetitionPath(path)) {
+        const build = unit(b, l, r, path, node, competitionContent);
+        if (at(l, 'status') === 'locked' && at(r, 'status') === 'locked' && equal(competitionContent(l), competitionContent(r))) {
+          const left = String(at(l, 'lockedAt')), right = String(at(r, 'lockedAt'));
+          const difference = Date.parse(left) - Date.parse(right);
+          return () => clone(difference < 0 || (difference === 0 && left <= right) ? l : r);
+        }
+        return build;
+      }
       if (b === undefined || l === undefined || r === undefined || b === null || l === null || r === null)
         return unit(b, l, r, path, node);
       if (node.role === 'atomic' || node.role === 'ordered') return unit(b, l, r, path, node);
@@ -329,7 +363,7 @@ export function mergeWorkspace(
       return unit(b, l, r, path, node);
     }
     const build = walk(base, local, remote, workspaceMergePolicy, []);
-    review.changes = units.map(({ id, path, location, kind, source, before, local, remote }) => ({
+    review.changes = units.map(({ id, path, location, kind, source, before, local, remote, competitionScenarios }) => ({
       id,
       path,
       location,
@@ -338,6 +372,7 @@ export function mergeWorkspace(
       before,
       local,
       remote,
+      ...(competitionScenarios ? { competitionScenarios } : {}),
     }));
     const parent = units.map((_, i) => i);
     const reasons = new Map<number, Set<string>>();
@@ -387,6 +422,8 @@ export function mergeWorkspace(
       for (let j = i + 1; j < units.length; j++) {
         const a = units[i]!,
           b = units[j]!;
+        // Planlagte scenarier er bløde henvisninger. Historiske id'er har ingen levende afhængigheder.
+        if (isCompetitionPath(a.path) || isCompetitionPath(b.path)) continue;
         let reason = '';
         // Sletning/tilføjelse og alle referencer til den samme identitet er ét valg.
         if ((structural(a) && linked(a, b)) || (structural(b) && linked(b, a)))
@@ -613,6 +650,24 @@ export function mergeWorkspace(
         ];
       return [];
     });
+    const missingScenarios: WorkspaceChange[] = [];
+    for (const plan of candidate.plans) for (const competition of plan.competitions) {
+      if (competition.status !== 'planned') continue;
+      for (const discipline of ['tumbling', 'trampet'] as const) {
+        const scenarioId = competition.choices[discipline];
+        if (plan[discipline].some((scenario) => scenario.id === scenarioId)) continue;
+        const scenario = all.flatMap((workspace) => workspace.plans.find((item) => item.id === plan.id)?.[discipline] ?? [])
+          .find((item) => item.id === scenarioId);
+        if (!scenario) continue;
+        const path = ['plans', plan.id, 'competitions', competition.id];
+        const location = { ...locate(path, 'Scenarie mangler'), competition: competition.name, discipline, scenario: scenario.name };
+        missingScenarios.push({
+          id: canonicalJson([...path, discipline, 'missing-scenario']), path, location,
+          kind: 'changed', source: 'both', before: scenario.name, local: 'Scenarie mangler', remote: 'Scenarie mangler',
+        });
+      }
+    }
+    review.consequences = [...review.consequences, ...missingScenarios];
     return { ...review, status: 'valid', candidate, diagnostics: [] };
   } catch (error) {
     return {

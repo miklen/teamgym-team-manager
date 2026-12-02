@@ -878,3 +878,30 @@ dialog.workspace-review-dialog[open] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.review-competition-value {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.review-competition-details {
+  border-top: 1px solid var(--line);
+  margin: 14px 0;
+  padding-top: 10px;
+}
+
+.review-competition-details summary {
+  cursor: pointer;
+  padding: 8px 0;
+  font-weight: 650;
+}
+
+.review-competition-comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+}
+
+.review-competition-comparison h5 {
+  margin-bottom: 5px;
+}

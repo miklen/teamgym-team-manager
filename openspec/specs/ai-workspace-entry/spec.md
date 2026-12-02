@@ -45,7 +45,7 @@ Skillen SHALL forklare, hvordan agenten finder hold, gymnaster, eksisterende spr
 
 #### Scenario: Note om flersalto med ukendt skruefordeling
 - **WHEN** noten beskriver en flersalto med 1–5 halve skruer uden at placere skruen på saltoerne
-- **THEN** beder agenten træneren om den præcise fordeling og skriver ingen ny definition ud fra noten. Skillen beskriver format 7 og overlader migration af format 1–6 til appen.
+- **THEN** beder agenten træneren om den præcise fordeling og skriver ingen ny definition ud fra noten. Skillen beskriver format 8 og overlader migration af format 1–7 til appen.
 
 ### Requirement: Vurdering og arv bevarer trænerens valg
 Skillen SHALL skelne mellem manglende registrering, registreret uden vurdering og sikkerhed 1–5 med vurderingsdato. Den SHALL beskrive egen vurdering, aktiv arv, accepterede relationer, kildevalg, fravalg, barns egne noter og den nødvendige afstemning af effektive værdier. Ændring af en kildes vurdering MUST NOT efterlade aktive arvede børn med forældet sikkerhed eller dato. Skillen MUST NOT gætte arveophav ud fra ens værdier eller generere nye fundamentregistreringer uden et bevidst valg og et gyldigt kataloggrundlag.
@@ -94,3 +94,11 @@ Udgivne referenceopslag SHALL stemme med den aktuelle skemaversion, de installer
 #### Scenario: Ændret arveregel eller deltagergrænse
 - **WHEN** en inddatarelevant regel ændres uden gennemgang af vejledning og relevante syntetiske eksempler
 - **THEN** afslører kontrollen manglende vedligeholdelse eller en adfærdsprøve, der ikke længere svarer til produktet.
+
+### Requirement: Konkurrencer bevares ved AI-inddata
+
+Skillen SHALL dokumentere konkurrencefelter og sondringen mellem planlagte scenarievalg og fastlåst historik i det aktuelle skriveformat. Den SHALL instruere agenten i at bevare konkurrencer ved ændring af gymnaster, spring, vurderinger og scenarier og bruge appens brugerbekræftede forløb til oprettelse og fastlåsning.
+
+#### Scenario: Ny vurdering efter konkurrencen
+- **WHEN** en agent opdaterer en gymnasts aktuelle sikkerhed i en fil med en fastlåst konkurrence
+- **THEN** bevarer den konkurrencens felter, herunder den historiske sikkerhedsvurdering, og den almindelige afstemning opdaterer kun de aktuelle registreringer.

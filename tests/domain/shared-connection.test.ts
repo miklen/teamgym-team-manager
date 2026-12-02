@@ -1,3 +1,4 @@
+import { workspaceV7 } from '../fixtures/legacy-workspace';
 import { describe, expect, it } from 'vitest';
 import {
   approveSharedConnection, clearSharedConnectionApproval, confirmConnection, migrateWorkspace,
@@ -12,7 +13,7 @@ describe('fælles forbindelsesgodkendelse', () => {
     const registration = fixture.workspace.athleteSkills.find((item) => item.skillId === tumblingSkill.id)!;
     const withPersonal = confirmConnection(fixture.workspace, registration.id, 'Personlig prøve', fixture.environment);
     const legacy = {
-      ...structuredClone(withPersonal), schemaVersion: 5,
+      ...workspaceV7(withPersonal), schemaVersion: 5,
       skills: withPersonal.skills.map((skill) => {
         if (skill.discipline !== 'tumbling') return skill;
         const { sharedConnectionApproval: _approval, ...old } = skill;
@@ -21,7 +22,7 @@ describe('fælles forbindelsesgodkendelse', () => {
       }),
     };
     const migrated = migrateWorkspace(legacy);
-    expect(migrated.schemaVersion).toBe(7);
+    expect(migrated.schemaVersion).toBe(8);
     expect(migrated.skills.filter((skill) => skill.discipline === 'tumbling').every((skill) => skill.sharedConnectionApproval === null)).toBe(true);
     expect(migrated.athleteSkills).toEqual(withPersonal.athleteSkills);
     expect(migrated.skills.map((skill) => skill.id)).toEqual(withPersonal.skills.map((skill) => skill.id));

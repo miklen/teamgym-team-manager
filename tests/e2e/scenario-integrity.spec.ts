@@ -1,3 +1,4 @@
+import { workspaceV7 } from '../fixtures/legacy-workspace';
 import { readFile } from 'node:fs/promises';
 import { setRoundReserves } from '@teamgym/domain';
 import type { Workspace } from '@teamgym/domain';
@@ -6,7 +7,8 @@ import { scenarioWorkspace } from '../fixtures/scenario-workspace';
 import { chooseAthlete, expect, test } from './test';
 
 function legacy(workspace: Workspace, version: number) {
-  const value = structuredClone(workspace);
+  const value = workspaceV7(workspace);
+  if (version === 7) return JSON.stringify(value);
   for (const skill of value.skills)
     if (skill.discipline === 'tumbling' && version < 6) delete (skill as Partial<typeof skill>).sharedConnectionApproval;
   for (const plan of value.plans)
@@ -50,7 +52,7 @@ function legacy(workspace: Workspace, version: number) {
   );
 }
 
-for (const version of [1, 2, 3, 4, 5, 6]) {
+for (const version of [1, 2, 3, 4, 5, 6, 7]) {
   test(`format ${version}: originaleksport, annullering med åben kladde og lokal migration uden upload`, async ({
     page,
   }) => {
@@ -71,8 +73,8 @@ for (const version of [1, 2, 3, 4, 5, 6]) {
     await page.getByRole('button', { name: 'Åbn link', exact: true }).click();
     const migration = page.getByRole('dialog', { name: 'Opgradér arbejdsrummet', exact: true });
     await expect(migration).toContainText(`Filen bruger format ${version}.`);
-    await expect(migration).toContainText('Opgradér til format 7');
-    await expect(migration).toContainText('Ældre appudgaver kan ikke åbne format 7.');
+    await expect(migration).toContainText('Opgradér til format 8');
+    await expect(migration).toContainText('Ældre appudgaver kan ikke åbne format 8.');
     const downloadEvent = page.waitForEvent('download');
     await migration.getByRole('button', { name: 'Eksportér original', exact: true }).click();
     const download = await downloadEvent;
@@ -91,7 +93,7 @@ for (const version of [1, 2, 3, 4, 5, 6]) {
     expect(source.workspace.schemaVersion).toBe(version);
     await page.getByRole('button', { name: /Lokale ændringer/ }).click();
     await expect(page.getByRole('button', { name: 'Gemt', exact: true })).toBeVisible();
-    expect(source.workspace.schemaVersion).toBe(7);
+    expect(source.workspace.schemaVersion).toBe(8);
     expect(source.failures).toEqual([]);
   });
 }

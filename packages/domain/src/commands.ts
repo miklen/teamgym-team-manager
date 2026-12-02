@@ -1,12 +1,14 @@
-import { bindingFingerprint, newEntityId, skillIdentity } from './identity';
-import { CURRENT_SCHEMA_VERSION, WORKSPACE_FORMAT, athleteSkillSchema, rulesetBindingSchema, skillDefinitionSchema } from './schema';
-import type { Athlete, AthleteSkill, PlannedSpot, RoundEntry, RoundEntryInput, ReserveEntry, SpotGrade, Scenario, RulesetBinding, SkillDefinition, SpringDiscipline, Stability, Workspace } from './schema';
+import { bindingFingerprint, canonicalJson, newEntityId, skillIdentity } from './identity';
+import { CURRENT_SCHEMA_VERSION, WORKSPACE_FORMAT, athleteSkillSchema, competitionSchema, rulesetBindingSchema, skillDefinitionSchema } from './schema';
+import type { Athlete, AthleteSkill, Competition, CompetitionSnapshot, PlannedSpot, RoundEntry, RoundEntryInput, ReserveEntry, RoutinePlan, SpotGrade, Scenario, RulesetBinding, SkillDefinition, SpringDiscipline, Stability, Workspace } from './schema';
 import { validateWorkspace, workspacePayload } from './workspace';
 import { aggregateStability } from './stability';
 import { reconcileInheritance } from './inheritance';
 import type { InheritanceContext } from './inheritance';
 import { assertRoundApparatusEdit, roundApparatusLookup, trampetApparatus } from './round-apparatus';
 import type { TrampetApparatus } from './round-apparatus';
+import { projectCompetitionSource } from './competition-source';
+import type { CompetitionSpringName } from './competition-source';
 
 /** `springIdentity` er regelpakkens springidentitet. Den injiceres, fordi domænet ikke må afhænge af regelpakkerne;
  * uden den bruges den præcise udførelsesidentitet. */
@@ -38,12 +40,86 @@ export function createTeam(workspace: Workspace, name: string, binding: RulesetB
     const rulesetBinding = rulesetBindingSchema.parse(binding);
     copy.teams.push({ id: teamId, name, archived: false, rulesetBinding });
     copy.plans.push({ id: environment.id(), teamId, bindingFingerprint: bindingFingerprint(rulesetBinding),
+      competitions: [],
       tumbling: [emptyScenario('Plan A', environment)], trampet: [emptyScenario('Plan A', environment)] });
   }, environment);
 }
 
 export function renameTeam(workspace: Workspace, teamId: string, name: string, environment = defaultEnvironment) {
   return edit(workspace, (copy) => { requireItem(copy.teams, teamId).name = name; }, environment);
+}
+
+type PlannedCompetition = Extract<Competition, { status: 'planned' }>;
+type CompetitionInput = Pick<PlannedCompetition, 'name' | 'date' | 'choices'>;
+
+function competitionPlan(workspace: Workspace, planId: string) {
+  const plan = requireItem(workspace.plans, planId);
+  if (requireItem(workspace.teams, plan.teamId).archived) throw new Error('Vælg et aktivt hold.');
+  return plan;
+}
+
+function plannedCompetition(plan: RoutinePlan, id: string): PlannedCompetition {
+  const competition = requireItem(plan.competitions, id);
+  if (competition.status !== 'planned') throw new Error('Konkurrencen er fastlåst.');
+  return competition;
+}
+
+function competitionChoices(plan: RoutinePlan, next: CompetitionInput['choices'], previous?: CompetitionInput['choices']) {
+  for (const discipline of ['tumbling', 'trampet'] as const) {
+    if (previous?.[discipline] === next[discipline]) continue;
+    if (!plan[discipline].some((scenario) => scenario.id === next[discipline]))
+      throw new Error(`Vælg et aktuelt scenarie for ${discipline === 'tumbling' ? 'bane' : 'trampet'}.`);
+  }
+}
+
+export function createCompetition(workspace: Workspace, planId: string, input: CompetitionInput, environment = defaultEnvironment) {
+  const competitionId = environment.id();
+  const next = edit(workspace, (copy) => {
+    const plan = competitionPlan(copy, planId);
+    competitionChoices(plan, input.choices);
+    plan.competitions.push(competitionSchema.parse({ ...input, id: competitionId, name: input.name.trim(), status: 'planned' }));
+  }, environment);
+  return { workspace: next, competitionId };
+}
+
+export function updateCompetition(workspace: Workspace, planId: string, id: string, input: CompetitionInput, environment = defaultEnvironment) {
+  return edit(workspace, (copy) => {
+    const plan = competitionPlan(copy, planId);
+    const previous = plannedCompetition(plan, id);
+    competitionChoices(plan, input.choices, previous.choices);
+    const next = competitionSchema.parse({ ...input, id, name: input.name.trim(), status: 'planned' });
+    plan.competitions[plan.competitions.indexOf(previous)] = next;
+  }, environment);
+}
+
+export interface CompetitionLockPreview {
+  competition: PlannedCompetition;
+  snapshot: CompetitionSnapshot;
+}
+
+export function previewCompetitionLock(workspace: Workspace, planId: string, id: string, springName?: CompetitionSpringName): CompetitionLockPreview {
+  const plan = competitionPlan(workspace, planId);
+  const competition = plannedCompetition(plan, id);
+  const { roster, tumbling, trampet } = projectCompetitionSource(workspace, planId, competition.choices, springName);
+  if (!tumbling || !trampet) throw new Error('Vælg et aktuelt scenarie for begge discipliner før fastlåsning.');
+  return { competition: structuredClone(competition), snapshot: { roster, tumbling, trampet } };
+}
+
+export class StaleCompetitionPreview extends Error {}
+
+export function lockCompetition(
+  workspace: Workspace, planId: string, preview: CompetitionLockPreview,
+  environment = defaultEnvironment, springName?: CompetitionSpringName,
+) {
+  const current = previewCompetitionLock(workspace, planId, preview.competition.id, springName);
+  if (canonicalJson(current) !== canonicalJson(preview))
+    throw new StaleCompetitionPreview('Opstillingen er ændret. Gennemgå den nye forhåndsvisning før fastlåsning.');
+  return edit(workspace, (copy) => {
+    const plan = competitionPlan(copy, planId);
+    const index = plan.competitions.findIndex((item) => item.id === current.competition.id);
+    const { id, name, date } = current.competition;
+    plan.competitions[index] = { id, name, date, status: 'locked', lockedAt: environment.now(), snapshot: current.snapshot };
+  }, environment);
 }
 
 /** Sletning skjuler holdet (arkivering), så id og planreferencer bevares til fletning; aktive gymnaster flyttes til Uden hold. */

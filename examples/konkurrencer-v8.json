@@ -1,0 +1,1325 @@
+{
+  "format": "teamgym-team-manager",
+  "workspaceId": "test-1",
+  "revision": 0,
+  "updatedAt": "2026-10-25T12:00:00.000Z",
+  "recentOperations": [],
+  "teams": [
+    {
+      "id": "test-2",
+      "name": "Syntetisk hold A",
+      "archived": false,
+      "rulesetBinding": {
+        "rulesetId": "dk",
+        "packageVersion": "1.1.0",
+        "ageGroup": "junior",
+        "teamType": "girls"
+      }
+    },
+    {
+      "id": "test-12",
+      "name": "Syntetisk hold B",
+      "archived": false,
+      "rulesetBinding": {
+        "rulesetId": "test-only",
+        "packageVersion": "2.0.0",
+        "ageGroup": "test",
+        "teamType": "test"
+      }
+    }
+  ],
+  "athletes": [
+    {
+      "id": "test-22",
+      "name": "Maja Test",
+      "discriminator": "Test 1",
+      "teamId": "test-2",
+      "archived": false,
+      "mixCategory": null
+    },
+    {
+      "id": "test-23",
+      "name": "Maja Test",
+      "discriminator": "Test 2",
+      "teamId": "test-2",
+      "archived": false,
+      "mixCategory": null
+    },
+    {
+      "id": "test-24",
+      "name": "Syntetisk gymnast 3",
+      "discriminator": "Test 3",
+      "teamId": "test-2",
+      "archived": false,
+      "mixCategory": null
+    },
+    {
+      "id": "test-25",
+      "name": "Syntetisk gymnast 4",
+      "discriminator": "Test 4",
+      "teamId": "test-2",
+      "archived": false,
+      "mixCategory": null
+    },
+    {
+      "id": "test-26",
+      "name": "Syntetisk gymnast 5",
+      "discriminator": "Test 5",
+      "teamId": "test-2",
+      "archived": false,
+      "mixCategory": null
+    },
+    {
+      "id": "test-27",
+      "name": "Syntetisk gymnast 6",
+      "discriminator": "Test 6",
+      "teamId": "test-12",
+      "archived": false,
+      "mixCategory": null
+    },
+    {
+      "id": "test-28",
+      "name": "Syntetisk gymnast 7",
+      "discriminator": "Test 7",
+      "teamId": "test-2",
+      "archived": false,
+      "mixCategory": null
+    },
+    {
+      "id": "test-29",
+      "name": "Syntetisk gymnast 8",
+      "discriminator": "Test 8",
+      "teamId": "test-2",
+      "archived": false,
+      "mixCategory": null
+    }
+  ],
+  "skills": [
+    {
+      "id": "skill-tumbling",
+      "name": "Syntetisk baneserie",
+      "archived": false,
+      "discipline": "tumbling",
+      "elements": [
+        {
+          "family": "salto",
+          "direction": "backward",
+          "rotationQuarterTurns": 4,
+          "bodyPositions": [
+            "straight"
+          ],
+          "twistsHalfTurns": 2,
+          "twistDistribution": [
+            2
+          ],
+          "apparatus": "floor",
+          "takeoff": "two-feet",
+          "landing": "feet",
+          "variant": {}
+        }
+      ],
+      "connection": {
+        "kind": "standard",
+        "transitions": []
+      },
+      "sharedConnectionApproval": null
+    },
+    {
+      "id": "skill-trampet",
+      "name": "Syntetisk trampetspring",
+      "archived": false,
+      "discipline": "trampet",
+      "jump": {
+        "family": "salto",
+        "direction": "backward",
+        "rotationQuarterTurns": 4,
+        "bodyPositions": [
+          "straight"
+        ],
+        "twistsHalfTurns": 2,
+        "twistDistribution": [
+          2
+        ],
+        "apparatus": "trampet",
+        "takeoff": "two-feet",
+        "landing": "feet",
+        "variant": {}
+      }
+    },
+    {
+      "id": "skill-rhythm",
+      "name": "Syntetisk hovedstand",
+      "archived": false,
+      "discipline": "rhythm",
+      "momentId": "rh-hb-headstand",
+      "variant": {
+        "legs": "together"
+      }
+    }
+  ],
+  "plans": [
+    {
+      "id": "test-3",
+      "teamId": "test-2",
+      "bindingFingerprint": "{\"ageGroup\":\"junior\",\"packageVersion\":\"1.1.0\",\"rulesetId\":\"dk\",\"teamType\":\"girls\"}",
+      "tumbling": [
+        {
+          "id": "test-4",
+          "name": "Bane A",
+          "rounds": [
+            {
+              "id": "test-5",
+              "entries": [
+                {
+                  "id": "test-54",
+                  "athleteId": "test-22",
+                  "athleteSkillId": "test-30",
+                  "role": "counting",
+                  "plannedSpot": null,
+                  "plannedSkillId": null
+                },
+                {
+                  "id": "test-55",
+                  "athleteId": "test-23",
+                  "athleteSkillId": "test-33",
+                  "role": "counting",
+                  "plannedSpot": null,
+                  "plannedSkillId": null
+                },
+                {
+                  "id": "test-56",
+                  "athleteId": "test-24",
+                  "athleteSkillId": "test-36",
+                  "role": "counting",
+                  "plannedSpot": null,
+                  "plannedSkillId": null
+                },
+                {
+                  "id": "test-57",
+                  "athleteId": "test-25",
+                  "athleteSkillId": "test-39",
+                  "role": "counting",
+                  "plannedSpot": null,
+                  "plannedSkillId": null
+                },
+                {
+                  "id": "test-58",
+                  "athleteId": "test-26",
+                  "athleteSkillId": "test-42",
+                  "role": "counting",
+                  "plannedSpot": null,
+                  "plannedSkillId": null
+                },
+                {
+                  "id": "test-59",
+                  "athleteId": "test-27",
+                  "athleteSkillId": "test-45",
+                  "role": "counting",
+                  "plannedSpot": null,
+                  "plannedSkillId": null
+                }
+              ],
+              "reserves": []
+            },
+            {
+              "id": "test-6",
+              "entries": [
+                {
+                  "id": "test-60",
+                  "athleteId": "test-22",
+                  "athleteSkillId": "test-30",
+                  "role": "extra",
+                  "plannedSpot": null,
+                  "plannedSkillId": null
+                },
+                {
+                  "id": "test-61",
+                  "athleteId": "test-23",
+                  "athleteSkillId": "test-33",
+                  "role": "counting",
+                  "plannedSpot": null,
+                  "plannedSkillId": null
+                },
+                {
+                  "id": "test-62",
+                  "athleteId": "test-24",
+                  "athleteSkillId": "test-36",
+                  "role": "counting",
+                  "plannedSpot": null,
+                  "plannedSkillId": null
+                }
+              ],
+              "reserves": []
+            },
+            {
+              "id": "test-7",
+              "entries": [
+                {
+                  "id": "test-67",
+                  "athleteId": "test-23",
+                  "athleteSkillId": "test-33",
+                  "role": "counting",
+                  "plannedSpot": null,
+                  "plannedSkillId": null
+                },
+                {
+                  "id": "competition-ambition",
+                  "athleteId": null,
+                  "athleteSkillId": null,
+                  "role": "counting",
+                  "plannedSpot": null,
+                  "plannedSkillId": "skill-tumbling"
+                }
+              ],
+              "reserves": [
+                {
+                  "id": "competition-reserve",
+                  "athleteId": "test-28",
+                  "athleteSkillId": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "test-90",
+          "name": "Bane B",
+          "rounds": [
+            {
+              "id": "test-91",
+              "entries": [],
+              "reserves": []
+            },
+            {
+              "id": "test-92",
+              "entries": [],
+              "reserves": []
+            },
+            {
+              "id": "test-93",
+              "entries": [],
+              "reserves": []
+            }
+          ]
+        }
+      ],
+      "trampet": [
+        {
+          "id": "test-8",
+          "name": "Trampet A",
+          "rounds": [
+            {
+              "id": "test-9",
+              "entries": [
+                {
+                  "id": "test-73",
+                  "athleteId": "test-23",
+                  "athleteSkillId": "test-34",
+                  "role": "counting",
+                  "plannedSpot": null,
+                  "plannedSkillId": null
+                },
+                {
+                  "id": "test-74",
+                  "athleteId": "test-24",
+                  "athleteSkillId": "test-37",
+                  "role": "counting",
+                  "plannedSpot": null,
+                  "plannedSkillId": null
+                },
+                {
+                  "id": "test-75",
+                  "athleteId": "test-25",
+                  "athleteSkillId": "test-40",
+                  "role": "counting",
+                  "plannedSpot": null,
+                  "plannedSkillId": null
+                }
+              ],
+              "reserves": [
+                {
+                  "id": "competition-low-reserve",
+                  "athleteId": "test-22",
+                  "athleteSkillId": "test-31"
+                }
+              ]
+            },
+            {
+              "id": "test-10",
+              "entries": [
+                {
+                  "id": "test-78",
+                  "athleteId": "test-22",
+                  "athleteSkillId": null,
+                  "role": "counting",
+                  "plannedSpot": null,
+                  "plannedSkillId": null
+                },
+                {
+                  "id": "test-79",
+                  "athleteId": "test-23",
+                  "athleteSkillId": "test-34",
+                  "role": "counting",
+                  "plannedSpot": null,
+                  "plannedSkillId": null
+                }
+              ],
+              "reserves": []
+            },
+            {
+              "id": "test-11",
+              "entries": [],
+              "reserves": []
+            }
+          ]
+        },
+        {
+          "id": "test-94",
+          "name": "Trampet B",
+          "rounds": [
+            {
+              "id": "test-95",
+              "entries": [],
+              "reserves": []
+            },
+            {
+              "id": "test-96",
+              "entries": [],
+              "reserves": []
+            },
+            {
+              "id": "test-97",
+              "entries": [],
+              "reserves": []
+            }
+          ]
+        }
+      ],
+      "competitions": [
+        {
+          "id": "test-98",
+          "name": "Syntetisk mesterskab",
+          "date": "2026-10-24",
+          "status": "locked",
+          "lockedAt": "2026-10-25T12:00:00.000Z",
+          "snapshot": {
+            "roster": [
+              {
+                "id": "test-22",
+                "name": "Maja Test",
+                "discriminator": "Test 1"
+              },
+              {
+                "id": "test-23",
+                "name": "Maja Test",
+                "discriminator": "Test 2"
+              },
+              {
+                "id": "test-24",
+                "name": "Syntetisk gymnast 3",
+                "discriminator": "Test 3"
+              },
+              {
+                "id": "test-25",
+                "name": "Syntetisk gymnast 4",
+                "discriminator": "Test 4"
+              },
+              {
+                "id": "test-26",
+                "name": "Syntetisk gymnast 5",
+                "discriminator": "Test 5"
+              },
+              {
+                "id": "test-28",
+                "name": "Syntetisk gymnast 7",
+                "discriminator": "Test 7"
+              },
+              {
+                "id": "test-29",
+                "name": "Syntetisk gymnast 8",
+                "discriminator": "Test 8"
+              }
+            ],
+            "tumbling": {
+              "id": "test-4",
+              "name": "Bane A",
+              "discipline": "tumbling",
+              "rounds": [
+                {
+                  "id": "test-5",
+                  "entries": [
+                    {
+                      "id": "test-54",
+                      "athlete": {
+                        "id": "test-22",
+                        "name": "Maja Test",
+                        "discriminator": "Test 1",
+                        "status": "active"
+                      },
+                      "spring": {
+                        "id": "skill-tumbling",
+                        "discipline": "tumbling",
+                        "name": "Syntetisk baneserie",
+                        "executionIdentity": "{\"connection\":{\"kind\":\"standard\",\"transitions\":[]},\"discipline\":\"tumbling\",\"elements\":[{\"apparatus\":\"floor\",\"bodyPositions\":[\"straight\"],\"direction\":\"backward\",\"family\":\"salto\",\"landing\":\"feet\",\"rotationQuarterTurns\":4,\"takeoff\":\"two-feet\",\"twistDistribution\":[2],\"twistsHalfTurns\":2,\"variant\":{}}]}",
+                        "registrationId": "test-30",
+                        "status": "available",
+                        "assessment": {
+                          "stability": 2,
+                          "assessedAt": "2026-10-25",
+                          "origin": {
+                            "kind": "own"
+                          }
+                        }
+                      },
+                      "role": "counting"
+                    },
+                    {
+                      "id": "test-55",
+                      "athlete": {
+                        "id": "test-23",
+                        "name": "Maja Test",
+                        "discriminator": "Test 2",
+                        "status": "active"
+                      },
+                      "spring": {
+                        "id": "skill-tumbling",
+                        "discipline": "tumbling",
+                        "name": "Syntetisk baneserie",
+                        "executionIdentity": "{\"connection\":{\"kind\":\"standard\",\"transitions\":[]},\"discipline\":\"tumbling\",\"elements\":[{\"apparatus\":\"floor\",\"bodyPositions\":[\"straight\"],\"direction\":\"backward\",\"family\":\"salto\",\"landing\":\"feet\",\"rotationQuarterTurns\":4,\"takeoff\":\"two-feet\",\"twistDistribution\":[2],\"twistsHalfTurns\":2,\"variant\":{}}]}",
+                        "registrationId": "test-33",
+                        "status": "available",
+                        "assessment": {
+                          "stability": 5,
+                          "assessedAt": "2026-10-25",
+                          "origin": {
+                            "kind": "own"
+                          }
+                        }
+                      },
+                      "role": "counting"
+                    },
+                    {
+                      "id": "test-56",
+                      "athlete": {
+                        "id": "test-24",
+                        "name": "Syntetisk gymnast 3",
+                        "discriminator": "Test 3",
+                        "status": "active"
+                      },
+                      "spring": {
+                        "id": "skill-tumbling",
+                        "discipline": "tumbling",
+                        "name": "Syntetisk baneserie",
+                        "executionIdentity": "{\"connection\":{\"kind\":\"standard\",\"transitions\":[]},\"discipline\":\"tumbling\",\"elements\":[{\"apparatus\":\"floor\",\"bodyPositions\":[\"straight\"],\"direction\":\"backward\",\"family\":\"salto\",\"landing\":\"feet\",\"rotationQuarterTurns\":4,\"takeoff\":\"two-feet\",\"twistDistribution\":[2],\"twistsHalfTurns\":2,\"variant\":{}}]}",
+                        "registrationId": "test-36",
+                        "status": "available",
+                        "assessment": {
+                          "stability": 5,
+                          "assessedAt": "2026-10-25",
+                          "origin": {
+                            "kind": "own"
+                          }
+                        }
+                      },
+                      "role": "counting"
+                    },
+                    {
+                      "id": "test-57",
+                      "athlete": {
+                        "id": "test-25",
+                        "name": "Syntetisk gymnast 4",
+                        "discriminator": "Test 4",
+                        "status": "active"
+                      },
+                      "spring": {
+                        "id": "skill-tumbling",
+                        "discipline": "tumbling",
+                        "name": "Syntetisk baneserie",
+                        "executionIdentity": "{\"connection\":{\"kind\":\"standard\",\"transitions\":[]},\"discipline\":\"tumbling\",\"elements\":[{\"apparatus\":\"floor\",\"bodyPositions\":[\"straight\"],\"direction\":\"backward\",\"family\":\"salto\",\"landing\":\"feet\",\"rotationQuarterTurns\":4,\"takeoff\":\"two-feet\",\"twistDistribution\":[2],\"twistsHalfTurns\":2,\"variant\":{}}]}",
+                        "registrationId": "test-39",
+                        "status": "available",
+                        "assessment": {
+                          "stability": 5,
+                          "assessedAt": "2026-10-25",
+                          "origin": {
+                            "kind": "own"
+                          }
+                        }
+                      },
+                      "role": "counting"
+                    },
+                    {
+                      "id": "test-58",
+                      "athlete": {
+                        "id": "test-26",
+                        "name": "Syntetisk gymnast 5",
+                        "discriminator": "Test 5",
+                        "status": "active"
+                      },
+                      "spring": {
+                        "id": "skill-tumbling",
+                        "discipline": "tumbling",
+                        "name": "Syntetisk baneserie",
+                        "executionIdentity": "{\"connection\":{\"kind\":\"standard\",\"transitions\":[]},\"discipline\":\"tumbling\",\"elements\":[{\"apparatus\":\"floor\",\"bodyPositions\":[\"straight\"],\"direction\":\"backward\",\"family\":\"salto\",\"landing\":\"feet\",\"rotationQuarterTurns\":4,\"takeoff\":\"two-feet\",\"twistDistribution\":[2],\"twistsHalfTurns\":2,\"variant\":{}}]}",
+                        "registrationId": "test-42",
+                        "status": "available",
+                        "assessment": {
+                          "stability": 5,
+                          "assessedAt": "2026-10-25",
+                          "origin": {
+                            "kind": "own"
+                          }
+                        }
+                      },
+                      "role": "counting"
+                    },
+                    {
+                      "id": "test-59",
+                      "athlete": {
+                        "id": "test-27",
+                        "name": "Syntetisk gymnast 6",
+                        "discriminator": "Test 6",
+                        "status": "moved"
+                      },
+                      "spring": {
+                        "id": "skill-tumbling",
+                        "discipline": "tumbling",
+                        "name": "Syntetisk baneserie",
+                        "executionIdentity": "{\"connection\":{\"kind\":\"standard\",\"transitions\":[]},\"discipline\":\"tumbling\",\"elements\":[{\"apparatus\":\"floor\",\"bodyPositions\":[\"straight\"],\"direction\":\"backward\",\"family\":\"salto\",\"landing\":\"feet\",\"rotationQuarterTurns\":4,\"takeoff\":\"two-feet\",\"twistDistribution\":[2],\"twistsHalfTurns\":2,\"variant\":{}}]}",
+                        "registrationId": "test-45",
+                        "status": "available",
+                        "assessment": {
+                          "stability": 5,
+                          "assessedAt": "2026-10-25",
+                          "origin": {
+                            "kind": "own"
+                          }
+                        }
+                      },
+                      "role": "counting"
+                    }
+                  ],
+                  "reserves": []
+                },
+                {
+                  "id": "test-6",
+                  "entries": [
+                    {
+                      "id": "test-60",
+                      "athlete": {
+                        "id": "test-22",
+                        "name": "Maja Test",
+                        "discriminator": "Test 1",
+                        "status": "active"
+                      },
+                      "spring": {
+                        "id": "skill-tumbling",
+                        "discipline": "tumbling",
+                        "name": "Syntetisk baneserie",
+                        "executionIdentity": "{\"connection\":{\"kind\":\"standard\",\"transitions\":[]},\"discipline\":\"tumbling\",\"elements\":[{\"apparatus\":\"floor\",\"bodyPositions\":[\"straight\"],\"direction\":\"backward\",\"family\":\"salto\",\"landing\":\"feet\",\"rotationQuarterTurns\":4,\"takeoff\":\"two-feet\",\"twistDistribution\":[2],\"twistsHalfTurns\":2,\"variant\":{}}]}",
+                        "registrationId": "test-30",
+                        "status": "available",
+                        "assessment": {
+                          "stability": 2,
+                          "assessedAt": "2026-10-25",
+                          "origin": {
+                            "kind": "own"
+                          }
+                        }
+                      },
+                      "role": "extra"
+                    },
+                    {
+                      "id": "test-61",
+                      "athlete": {
+                        "id": "test-23",
+                        "name": "Maja Test",
+                        "discriminator": "Test 2",
+                        "status": "active"
+                      },
+                      "spring": {
+                        "id": "skill-tumbling",
+                        "discipline": "tumbling",
+                        "name": "Syntetisk baneserie",
+                        "executionIdentity": "{\"connection\":{\"kind\":\"standard\",\"transitions\":[]},\"discipline\":\"tumbling\",\"elements\":[{\"apparatus\":\"floor\",\"bodyPositions\":[\"straight\"],\"direction\":\"backward\",\"family\":\"salto\",\"landing\":\"feet\",\"rotationQuarterTurns\":4,\"takeoff\":\"two-feet\",\"twistDistribution\":[2],\"twistsHalfTurns\":2,\"variant\":{}}]}",
+                        "registrationId": "test-33",
+                        "status": "available",
+                        "assessment": {
+                          "stability": 5,
+                          "assessedAt": "2026-10-25",
+                          "origin": {
+                            "kind": "own"
+                          }
+                        }
+                      },
+                      "role": "counting"
+                    },
+                    {
+                      "id": "test-62",
+                      "athlete": {
+                        "id": "test-24",
+                        "name": "Syntetisk gymnast 3",
+                        "discriminator": "Test 3",
+                        "status": "active"
+                      },
+                      "spring": {
+                        "id": "skill-tumbling",
+                        "discipline": "tumbling",
+                        "name": "Syntetisk baneserie",
+                        "executionIdentity": "{\"connection\":{\"kind\":\"standard\",\"transitions\":[]},\"discipline\":\"tumbling\",\"elements\":[{\"apparatus\":\"floor\",\"bodyPositions\":[\"straight\"],\"direction\":\"backward\",\"family\":\"salto\",\"landing\":\"feet\",\"rotationQuarterTurns\":4,\"takeoff\":\"two-feet\",\"twistDistribution\":[2],\"twistsHalfTurns\":2,\"variant\":{}}]}",
+                        "registrationId": "test-36",
+                        "status": "available",
+                        "assessment": {
+                          "stability": 5,
+                          "assessedAt": "2026-10-25",
+                          "origin": {
+                            "kind": "own"
+                          }
+                        }
+                      },
+                      "role": "counting"
+                    }
+                  ],
+                  "reserves": []
+                },
+                {
+                  "id": "test-7",
+                  "entries": [
+                    {
+                      "id": "test-67",
+                      "athlete": {
+                        "id": "test-23",
+                        "name": "Maja Test",
+                        "discriminator": "Test 2",
+                        "status": "active"
+                      },
+                      "spring": {
+                        "id": "skill-tumbling",
+                        "discipline": "tumbling",
+                        "name": "Syntetisk baneserie",
+                        "executionIdentity": "{\"connection\":{\"kind\":\"standard\",\"transitions\":[]},\"discipline\":\"tumbling\",\"elements\":[{\"apparatus\":\"floor\",\"bodyPositions\":[\"straight\"],\"direction\":\"backward\",\"family\":\"salto\",\"landing\":\"feet\",\"rotationQuarterTurns\":4,\"takeoff\":\"two-feet\",\"twistDistribution\":[2],\"twistsHalfTurns\":2,\"variant\":{}}]}",
+                        "registrationId": "test-33",
+                        "status": "available",
+                        "assessment": {
+                          "stability": 5,
+                          "assessedAt": "2026-10-25",
+                          "origin": {
+                            "kind": "own"
+                          }
+                        }
+                      },
+                      "role": "counting"
+                    },
+                    {
+                      "id": "competition-ambition",
+                      "athlete": null,
+                      "spring": {
+                        "id": "skill-tumbling",
+                        "discipline": "tumbling",
+                        "name": "Syntetisk baneserie",
+                        "executionIdentity": "{\"connection\":{\"kind\":\"standard\",\"transitions\":[]},\"discipline\":\"tumbling\",\"elements\":[{\"apparatus\":\"floor\",\"bodyPositions\":[\"straight\"],\"direction\":\"backward\",\"family\":\"salto\",\"landing\":\"feet\",\"rotationQuarterTurns\":4,\"takeoff\":\"two-feet\",\"twistDistribution\":[2],\"twistsHalfTurns\":2,\"variant\":{}}]}",
+                        "registrationId": null,
+                        "status": "available",
+                        "assessment": null
+                      },
+                      "role": "counting"
+                    }
+                  ],
+                  "reserves": [
+                    {
+                      "id": "competition-reserve",
+                      "athlete": {
+                        "id": "test-28",
+                        "name": "Syntetisk gymnast 7",
+                        "discriminator": "Test 7",
+                        "status": "active"
+                      },
+                      "spring": null,
+                      "role": "reserve"
+                    }
+                  ]
+                }
+              ]
+            },
+            "trampet": {
+              "id": "test-8",
+              "name": "Trampet A",
+              "discipline": "trampet",
+              "rounds": [
+                {
+                  "id": "test-9",
+                  "entries": [
+                    {
+                      "id": "test-73",
+                      "athlete": {
+                        "id": "test-23",
+                        "name": "Maja Test",
+                        "discriminator": "Test 2",
+                        "status": "active"
+                      },
+                      "spring": {
+                        "id": "skill-trampet",
+                        "discipline": "trampet",
+                        "name": "Syntetisk trampetspring",
+                        "executionIdentity": "{\"discipline\":\"trampet\",\"jump\":{\"apparatus\":\"trampet\",\"bodyPositions\":[\"straight\"],\"direction\":\"backward\",\"family\":\"salto\",\"landing\":\"feet\",\"rotationQuarterTurns\":4,\"takeoff\":\"two-feet\",\"twistDistribution\":[2],\"twistsHalfTurns\":2,\"variant\":{}}}",
+                        "registrationId": "test-34",
+                        "status": "available",
+                        "assessment": {
+                          "stability": 5,
+                          "assessedAt": "2026-10-25",
+                          "origin": {
+                            "kind": "own"
+                          }
+                        }
+                      },
+                      "role": "counting"
+                    },
+                    {
+                      "id": "test-74",
+                      "athlete": {
+                        "id": "test-24",
+                        "name": "Syntetisk gymnast 3",
+                        "discriminator": "Test 3",
+                        "status": "active"
+                      },
+                      "spring": {
+                        "id": "skill-trampet",
+                        "discipline": "trampet",
+                        "name": "Syntetisk trampetspring",
+                        "executionIdentity": "{\"discipline\":\"trampet\",\"jump\":{\"apparatus\":\"trampet\",\"bodyPositions\":[\"straight\"],\"direction\":\"backward\",\"family\":\"salto\",\"landing\":\"feet\",\"rotationQuarterTurns\":4,\"takeoff\":\"two-feet\",\"twistDistribution\":[2],\"twistsHalfTurns\":2,\"variant\":{}}}",
+                        "registrationId": "test-37",
+                        "status": "available",
+                        "assessment": null
+                      },
+                      "role": "counting"
+                    },
+                    {
+                      "id": "test-75",
+                      "athlete": {
+                        "id": "test-25",
+                        "name": "Syntetisk gymnast 4",
+                        "discriminator": "Test 4",
+                        "status": "active"
+                      },
+                      "spring": {
+                        "id": "skill-trampet",
+                        "discipline": "trampet",
+                        "name": "Syntetisk trampetspring",
+                        "executionIdentity": "{\"discipline\":\"trampet\",\"jump\":{\"apparatus\":\"trampet\",\"bodyPositions\":[\"straight\"],\"direction\":\"backward\",\"family\":\"salto\",\"landing\":\"feet\",\"rotationQuarterTurns\":4,\"takeoff\":\"two-feet\",\"twistDistribution\":[2],\"twistsHalfTurns\":2,\"variant\":{}}}",
+                        "registrationId": "test-40",
+                        "status": "unavailable",
+                        "assessment": null
+                      },
+                      "role": "counting"
+                    }
+                  ],
+                  "reserves": [
+                    {
+                      "id": "competition-low-reserve",
+                      "athlete": {
+                        "id": "test-22",
+                        "name": "Maja Test",
+                        "discriminator": "Test 1",
+                        "status": "active"
+                      },
+                      "spring": {
+                        "id": "skill-trampet",
+                        "discipline": "trampet",
+                        "name": "Syntetisk trampetspring",
+                        "executionIdentity": "{\"discipline\":\"trampet\",\"jump\":{\"apparatus\":\"trampet\",\"bodyPositions\":[\"straight\"],\"direction\":\"backward\",\"family\":\"salto\",\"landing\":\"feet\",\"rotationQuarterTurns\":4,\"takeoff\":\"two-feet\",\"twistDistribution\":[2],\"twistsHalfTurns\":2,\"variant\":{}}}",
+                        "registrationId": "test-31",
+                        "status": "available",
+                        "assessment": {
+                          "stability": 1,
+                          "assessedAt": "2026-10-25",
+                          "origin": {
+                            "kind": "own"
+                          }
+                        }
+                      },
+                      "role": "reserve"
+                    }
+                  ]
+                },
+                {
+                  "id": "test-10",
+                  "entries": [
+                    {
+                      "id": "test-78",
+                      "athlete": {
+                        "id": "test-22",
+                        "name": "Maja Test",
+                        "discriminator": "Test 1",
+                        "status": "active"
+                      },
+                      "spring": null,
+                      "role": "counting"
+                    },
+                    {
+                      "id": "test-79",
+                      "athlete": {
+                        "id": "test-23",
+                        "name": "Maja Test",
+                        "discriminator": "Test 2",
+                        "status": "active"
+                      },
+                      "spring": {
+                        "id": "skill-trampet",
+                        "discipline": "trampet",
+                        "name": "Syntetisk trampetspring",
+                        "executionIdentity": "{\"discipline\":\"trampet\",\"jump\":{\"apparatus\":\"trampet\",\"bodyPositions\":[\"straight\"],\"direction\":\"backward\",\"family\":\"salto\",\"landing\":\"feet\",\"rotationQuarterTurns\":4,\"takeoff\":\"two-feet\",\"twistDistribution\":[2],\"twistsHalfTurns\":2,\"variant\":{}}}",
+                        "registrationId": "test-34",
+                        "status": "available",
+                        "assessment": {
+                          "stability": 5,
+                          "assessedAt": "2026-10-25",
+                          "origin": {
+                            "kind": "own"
+                          }
+                        }
+                      },
+                      "role": "counting"
+                    }
+                  ],
+                  "reserves": []
+                },
+                {
+                  "id": "test-11",
+                  "entries": [],
+                  "reserves": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "test-99",
+          "name": "Syntetisk opvisning",
+          "date": null,
+          "status": "planned",
+          "choices": {
+            "tumbling": "test-4",
+            "trampet": "test-8"
+          }
+        }
+      ]
+    },
+    {
+      "id": "test-13",
+      "teamId": "test-12",
+      "bindingFingerprint": "{\"ageGroup\":\"test\",\"packageVersion\":\"2.0.0\",\"rulesetId\":\"test-only\",\"teamType\":\"test\"}",
+      "tumbling": [
+        {
+          "id": "test-14",
+          "name": "Plan A",
+          "rounds": [
+            {
+              "id": "test-15",
+              "entries": [],
+              "reserves": []
+            },
+            {
+              "id": "test-16",
+              "entries": [],
+              "reserves": []
+            },
+            {
+              "id": "test-17",
+              "entries": [],
+              "reserves": []
+            }
+          ]
+        }
+      ],
+      "trampet": [
+        {
+          "id": "test-18",
+          "name": "Plan A",
+          "rounds": [
+            {
+              "id": "test-19",
+              "entries": [],
+              "reserves": []
+            },
+            {
+              "id": "test-20",
+              "entries": [],
+              "reserves": []
+            },
+            {
+              "id": "test-21",
+              "entries": [],
+              "reserves": []
+            }
+          ]
+        }
+      ],
+      "competitions": []
+    }
+  ],
+  "schemaVersion": 8,
+  "athleteSkills": [
+    {
+      "id": "test-30",
+      "athleteId": "test-22",
+      "skillId": "skill-tumbling",
+      "archived": false,
+      "stability": 2,
+      "assessedAt": "2026-10-25",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "note": "",
+      "connectionConfirmation": null,
+      "reviewRequiredFor": [],
+      "assessmentOrigin": {
+        "kind": "own"
+      }
+    },
+    {
+      "id": "test-31",
+      "athleteId": "test-22",
+      "skillId": "skill-trampet",
+      "archived": false,
+      "stability": 1,
+      "assessedAt": "2026-10-25",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "note": "Kun syntetiske testdata.",
+      "connectionConfirmation": null,
+      "reviewRequiredFor": [],
+      "assessmentOrigin": {
+        "kind": "own"
+      }
+    },
+    {
+      "id": "test-32",
+      "athleteId": "test-22",
+      "skillId": "skill-rhythm",
+      "archived": false,
+      "stability": 1,
+      "assessedAt": "2026-10-25",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "note": "Kun syntetiske testdata.",
+      "connectionConfirmation": null,
+      "reviewRequiredFor": [],
+      "assessmentOrigin": {
+        "kind": "own"
+      }
+    },
+    {
+      "id": "test-33",
+      "athleteId": "test-23",
+      "skillId": "skill-tumbling",
+      "archived": false,
+      "stability": 5,
+      "assessedAt": "2026-10-25",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "note": "Kun syntetiske testdata.",
+      "connectionConfirmation": null,
+      "reviewRequiredFor": [],
+      "assessmentOrigin": {
+        "kind": "own"
+      }
+    },
+    {
+      "id": "test-34",
+      "athleteId": "test-23",
+      "skillId": "skill-trampet",
+      "archived": false,
+      "stability": 5,
+      "assessedAt": "2026-10-25",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "note": "Kun syntetiske testdata.",
+      "connectionConfirmation": null,
+      "reviewRequiredFor": [],
+      "assessmentOrigin": {
+        "kind": "own"
+      }
+    },
+    {
+      "id": "test-35",
+      "athleteId": "test-23",
+      "skillId": "skill-rhythm",
+      "archived": false,
+      "stability": 5,
+      "assessedAt": "2026-10-25",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "note": "Kun syntetiske testdata.",
+      "connectionConfirmation": null,
+      "reviewRequiredFor": [],
+      "assessmentOrigin": {
+        "kind": "own"
+      }
+    },
+    {
+      "id": "test-36",
+      "athleteId": "test-24",
+      "skillId": "skill-tumbling",
+      "archived": false,
+      "stability": 5,
+      "assessedAt": "2026-10-25",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "note": "Kun syntetiske testdata.",
+      "connectionConfirmation": null,
+      "reviewRequiredFor": [],
+      "assessmentOrigin": {
+        "kind": "own"
+      }
+    },
+    {
+      "id": "test-37",
+      "athleteId": "test-24",
+      "skillId": "skill-trampet",
+      "archived": false,
+      "stability": null,
+      "assessedAt": null,
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "note": "",
+      "connectionConfirmation": null,
+      "reviewRequiredFor": [],
+      "assessmentOrigin": {
+        "kind": "own"
+      }
+    },
+    {
+      "id": "test-38",
+      "athleteId": "test-24",
+      "skillId": "skill-rhythm",
+      "archived": false,
+      "stability": 5,
+      "assessedAt": "2026-10-25",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "note": "Kun syntetiske testdata.",
+      "connectionConfirmation": null,
+      "reviewRequiredFor": [],
+      "assessmentOrigin": {
+        "kind": "own"
+      }
+    },
+    {
+      "id": "test-39",
+      "athleteId": "test-25",
+      "skillId": "skill-tumbling",
+      "archived": false,
+      "stability": 5,
+      "assessedAt": "2026-10-25",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "note": "Kun syntetiske testdata.",
+      "connectionConfirmation": null,
+      "reviewRequiredFor": [],
+      "assessmentOrigin": {
+        "kind": "own"
+      }
+    },
+    {
+      "id": "test-40",
+      "athleteId": "test-25",
+      "skillId": "skill-trampet",
+      "archived": true,
+      "stability": 5,
+      "assessedAt": "2026-10-25",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "note": "Kun syntetiske testdata.",
+      "connectionConfirmation": null,
+      "reviewRequiredFor": [],
+      "assessmentOrigin": {
+        "kind": "own"
+      }
+    },
+    {
+      "id": "test-41",
+      "athleteId": "test-25",
+      "skillId": "skill-rhythm",
+      "archived": false,
+      "stability": 5,
+      "assessedAt": "2026-10-25",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "note": "Kun syntetiske testdata.",
+      "connectionConfirmation": null,
+      "reviewRequiredFor": [],
+      "assessmentOrigin": {
+        "kind": "own"
+      }
+    },
+    {
+      "id": "test-42",
+      "athleteId": "test-26",
+      "skillId": "skill-tumbling",
+      "archived": false,
+      "stability": 5,
+      "assessedAt": "2026-10-25",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "note": "Kun syntetiske testdata.",
+      "connectionConfirmation": null,
+      "reviewRequiredFor": [],
+      "assessmentOrigin": {
+        "kind": "own"
+      }
+    },
+    {
+      "id": "test-43",
+      "athleteId": "test-26",
+      "skillId": "skill-trampet",
+      "archived": false,
+      "stability": 5,
+      "assessedAt": "2026-10-25",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "note": "Kun syntetiske testdata.",
+      "connectionConfirmation": null,
+      "reviewRequiredFor": [],
+      "assessmentOrigin": {
+        "kind": "own"
+      }
+    },
+    {
+      "id": "test-44",
+      "athleteId": "test-26",
+      "skillId": "skill-rhythm",
+      "archived": false,
+      "stability": 5,
+      "assessedAt": "2026-10-25",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "note": "Kun syntetiske testdata.",
+      "connectionConfirmation": null,
+      "reviewRequiredFor": [],
+      "assessmentOrigin": {
+        "kind": "own"
+      }
+    },
+    {
+      "id": "test-45",
+      "athleteId": "test-27",
+      "skillId": "skill-tumbling",
+      "archived": false,
+      "stability": 5,
+      "assessedAt": "2026-10-25",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "note": "Kun syntetiske testdata.",
+      "connectionConfirmation": null,
+      "reviewRequiredFor": [],
+      "assessmentOrigin": {
+        "kind": "own"
+      }
+    },
+    {
+      "id": "test-46",
+      "athleteId": "test-27",
+      "skillId": "skill-trampet",
+      "archived": false,
+      "stability": 5,
+      "assessedAt": "2026-10-25",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "note": "Kun syntetiske testdata.",
+      "connectionConfirmation": null,
+      "reviewRequiredFor": [],
+      "assessmentOrigin": {
+        "kind": "own"
+      }
+    },
+    {
+      "id": "test-47",
+      "athleteId": "test-27",
+      "skillId": "skill-rhythm",
+      "archived": false,
+      "stability": 5,
+      "assessedAt": "2026-10-25",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "note": "Kun syntetiske testdata.",
+      "connectionConfirmation": null,
+      "reviewRequiredFor": [],
+      "assessmentOrigin": {
+        "kind": "own"
+      }
+    },
+    {
+      "id": "test-48",
+      "athleteId": "test-28",
+      "skillId": "skill-tumbling",
+      "archived": false,
+      "stability": 5,
+      "assessedAt": "2026-10-25",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "note": "Kun syntetiske testdata.",
+      "connectionConfirmation": null,
+      "reviewRequiredFor": [],
+      "assessmentOrigin": {
+        "kind": "own"
+      }
+    },
+    {
+      "id": "test-49",
+      "athleteId": "test-28",
+      "skillId": "skill-trampet",
+      "archived": false,
+      "stability": 5,
+      "assessedAt": "2026-10-25",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "note": "Kun syntetiske testdata.",
+      "connectionConfirmation": null,
+      "reviewRequiredFor": [],
+      "assessmentOrigin": {
+        "kind": "own"
+      }
+    },
+    {
+      "id": "test-50",
+      "athleteId": "test-28",
+      "skillId": "skill-rhythm",
+      "archived": false,
+      "stability": 5,
+      "assessedAt": "2026-10-25",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "note": "Kun syntetiske testdata.",
+      "connectionConfirmation": null,
+      "reviewRequiredFor": [],
+      "assessmentOrigin": {
+        "kind": "own"
+      }
+    },
+    {
+      "id": "test-51",
+      "athleteId": "test-29",
+      "skillId": "skill-tumbling",
+      "archived": false,
+      "stability": 5,
+      "assessedAt": "2026-10-25",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "note": "Kun syntetiske testdata.",
+      "connectionConfirmation": null,
+      "reviewRequiredFor": [],
+      "assessmentOrigin": {
+        "kind": "own"
+      }
+    },
+    {
+      "id": "test-52",
+      "athleteId": "test-29",
+      "skillId": "skill-trampet",
+      "archived": false,
+      "stability": 5,
+      "assessedAt": "2026-10-25",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "note": "Kun syntetiske testdata.",
+      "connectionConfirmation": null,
+      "reviewRequiredFor": [],
+      "assessmentOrigin": {
+        "kind": "own"
+      }
+    },
+    {
+      "id": "test-53",
+      "athleteId": "test-29",
+      "skillId": "skill-rhythm",
+      "archived": false,
+      "stability": 5,
+      "assessedAt": "2026-10-25",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "note": "Kun syntetiske testdata.",
+      "connectionConfirmation": null,
+      "reviewRequiredFor": [],
+      "assessmentOrigin": {
+        "kind": "own"
+      }
+    }
+  ],
+  "inheritanceRelations": [],
+  "inheritanceExclusions": []
+}

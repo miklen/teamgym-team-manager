@@ -1,10 +1,28 @@
 import { expect, it } from 'vitest';
 import {
-  createScenario, duplicateScenario, reconcileInheritance, registerAthleteSkill, serializeWorkspace,
+  createScenario, duplicateScenario, parseWorkspace, reconcileInheritance, registerAthleteSkill, serializeWorkspace,
   setOwnAssessment, setPlannedSpot, setRoundEntries, setRoundReserves, skillIdentity, validateWorkspace,
 } from '@teamgym/domain';
 import { DK_V2 } from '@teamgym/rules';
 import { limits, syntheticWorkspace, tumblingSkill } from '../fixtures/synthetic-workspace';
+import competitionExample from '../../examples/konkurrencer-v8.json';
+
+it('bevarer planlagte og fastlåste konkurrencer ved en ekstern ændring af aktuel sikkerhed', () => {
+  const workspace = validateWorkspace(competitionExample);
+  const competitions = workspace.plans[0]!.competitions;
+  const history = competitions.find((competition) => competition.status === 'locked')!;
+  const spring = history.snapshot.tumbling.rounds[0].entries[0]!.spring!;
+  expect(spring.assessment).toMatchObject({ stability: 2, assessedAt: '2026-10-25', origin: { kind: 'own' } });
+  const draft = structuredClone(workspace);
+  const registration = draft.athleteSkills.find((item) => item.id === spring.registrationId)!;
+  Object.assign(registration, { stability: 5, assessedAt: '2026-11-10', note: 'Syntetisk nyt trænerinput' });
+  draft.revision++;
+  draft.updatedAt = '2026-11-10T12:00:00Z';
+  reconcileInheritance(draft);
+  const reopened = parseWorkspace(serializeWorkspace(draft));
+  expect(reopened.athleteSkills.find((item) => item.id === registration.id)?.stability).toBe(5);
+  expect(reopened.plans[0]!.competitions).toEqual(competitions);
+});
 
 it('genbruger præcis registrering, bevarer egen null og afstemmer aktive arvede børn', () => {
   const fixture = syntheticWorkspace();

@@ -6,7 +6,7 @@ it('kræver semantisk review ved ny skemaversion eller ændret inddatarelevant k
   expect(() => verifyAiSkill()).not.toThrow();
   const original = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url));
   const schemaChange = (path: string) => path.endsWith('/schema.ts')
-    ? Buffer.from(original(path).toString().replace('CURRENT_SCHEMA_VERSION = 7', 'CURRENT_SCHEMA_VERSION = 8'))
+    ? Buffer.from(original(path).toString().replace(/CURRENT_SCHEMA_VERSION = \d+/, 'CURRENT_SCHEMA_VERSION = 99'))
     : original(path);
   const catalogChange = (path: string) => path.endsWith('/spring-rules.ts')
     ? Buffer.concat([original(path), Buffer.from('\n// syntetisk regelændring\n')])

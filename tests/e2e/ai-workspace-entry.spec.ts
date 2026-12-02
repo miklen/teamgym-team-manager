@@ -14,7 +14,7 @@ test('den publicerede skill har læsevenlig formatering og korrekt tegnsæt', as
   await expect(page.locator('body')).not.toContainText('RegistrÃ©r');
   await page.getByRole('link', { name: 'registrering og arv' }).click();
   await expect(page).toHaveURL(/\/teamgym-data-entry\/references\/registration\.html$/);
-  await expect(page.getByRole('heading', { name: 'Opslag, registrering og arv · format 7' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Opslag, registrering og arv · format 8' })).toBeVisible();
   await expect(page.locator('pre code')).toContainText('registration-test-a-bane');
 });
 

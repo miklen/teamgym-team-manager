@@ -33,6 +33,10 @@ import {
   addAmbitions,
   changeAmbitionSkill,
   fillAmbition,
+  createCompetition,
+  updateCompetition,
+  previewCompetitionLock,
+  lockCompetition,
 } from '@teamgym/domain';
 import type { MergeContext, MergeResult, SkillDefinition, Workspace } from '@teamgym/domain';
 import { syntheticWorkspace, binding, trampetSkill } from '../fixtures/synthetic-workspace';
@@ -40,6 +44,7 @@ import { DK_V1, DK_V2 } from '../../packages/rules/src/dk-v1';
 import { REG_V1 } from '../../packages/rules/src/reg-v1';
 import { DK_SPRING_CATALOG } from '../../packages/rules/src/catalog';
 import { workspaceBuilder } from '../fixtures/rule-workspace';
+import { competitionWorkspace } from '../fixtures/competition-workspace';
 
 const context: MergeContext = {
   fingerprint: 'synthetic-rules-v1',
@@ -48,6 +53,111 @@ const context: MergeContext = {
     return validateWorkspace(workspace);
   },
 };
+
+describe('fælles konkurrencer', () => {
+  function setup() {
+    const fixture = competitionWorkspace();
+    const input = { name: 'Syntetisk mesterskab', date: null, choices: fixture.choices };
+    const { workspace: base, competitionId } = createCompetition(fixture.workspace, fixture.planId, input, fixture.environment);
+    const lock = (workspace: Workspace, stamp = '2026-11-03T11:00:00Z') => lockCompetition(
+      workspace, fixture.planId, previewCompetitionLock(workspace, fixture.planId, competitionId),
+      { ...fixture.environment, now: () => stamp },
+    );
+    return { ...fixture, base, input, competitionId, lock };
+  }
+
+  it('kræver ét valg for forskellige valg, også mellem fastlåst og planlagt', () => {
+    const f = setup();
+    const alternate = f.base.plans[0]!.trampet[1]!.id;
+    const planned = updateCompetition(f.base, f.planId, f.competitionId, {
+      ...f.input, choices: { ...f.choices, trampet: alternate },
+    });
+    const renamed = updateCompetition(f.base, f.planId, f.competitionId, { ...f.input, name: 'Ændret navn' });
+    for (const other of [renamed, f.lock(f.base)]) for (const [left, right] of [[planned, other], [other, planned]] as const) {
+      const analysis = mergeWorkspace(f.base, left, right, context);
+      expect(analysis.status).toBe('blocked');
+      expect(analysis.conflicts).toHaveLength(1);
+      expect(analysis.conflicts[0]!.changeIds).toHaveLength(1);
+      expect(analysis.changes[0]?.location).toMatchObject({ team: 'Syntetisk hold A', label: 'Konkurrence' });
+      for (const side of ['local', 'remote'] as const) {
+        const merged = valid(mergeWorkspace(f.base, left, right, context, choose(analysis, side)));
+        expect(merged.plans[0]!.competitions).toEqual((side === 'local' ? left : right).plans[0]!.competitions);
+      }
+    }
+  });
+
+  it('samler ens fastlåsninger med det tidligste tidspunkt og adskiller forskellig historik', () => {
+    const f = setup();
+    const first = f.lock(f.base);
+    const same = f.lock(f.base, '2026-11-03T12:00:00Z');
+    const altered = structuredClone(f.base);
+    altered.plans[0]!.tumbling[0]!.rounds[0].entries.reverse();
+    const different = f.lock(altered);
+    for (const [left, right] of [[first, same], [same, first]] as const) {
+      const review = mergeWorkspace(f.base, left, right, context);
+      expect(review.conflicts).toEqual([]);
+      expect(valid(review).plans[0]!.competitions).toEqual(first.plans[0]!.competitions);
+    }
+    for (const [left, right] of [[first, different], [different, first]] as const) {
+      const review = mergeWorkspace(f.base, left, right, context);
+      expect(review.conflicts).toHaveLength(1);
+      expect(review.changes.find((item) => item.location.competition)?.competitionScenarios?.local).toEqual({ tumbling: 'Bane A', trampet: 'Trampet A' });
+      for (const side of ['local', 'remote'] as const) {
+        const merged = valid(mergeWorkspace(f.base, left, right, context, choose(review, side)));
+        expect(merged.plans[0]!.competitions).toEqual((side === 'local' ? left : right).plans[0]!.competitions);
+      }
+    }
+  });
+
+  it('kombinerer uafhængige konkurrencer med samme navn og scenarier i begge retninger', () => {
+    const f = setup();
+    const left = updateCompetition(f.base, f.planId, f.competitionId, { ...f.input, date: '2026-11-08' });
+    const right = createCompetition(f.base, f.planId, f.input, f.environment);
+    for (const [a, b] of [[left, right.workspace], [right.workspace, left]] as const) {
+      const review = mergeWorkspace(f.base, a, b, context);
+      expect(review.conflicts).toEqual([]);
+      expect(valid(review).plans[0]!.competitions).toEqual([
+        left.plans[0]!.competitions[0], right.workspace.plans[0]!.competitions[1],
+      ]);
+    }
+  });
+
+  it('bevarer en samtidig scenariesletning og nyt valg med kontekst i begge retninger', () => {
+    const f = setup();
+    const alternate = f.base.plans[0]!.tumbling[1]!;
+    const selection = updateCompetition(f.base, f.planId, f.competitionId, {
+      ...f.input, choices: { ...f.choices, tumbling: alternate.id },
+    });
+    const deleted = deleteScenario(f.base, f.planId, 'tumbling', alternate.id);
+    for (const [left, right] of [[selection, deleted], [deleted, selection]] as const) {
+      const review = mergeWorkspace(f.base, left, right, context);
+      const result = valid(review);
+      expect(review.conflicts).toEqual([]);
+      expect(review.consequences).toContainEqual(expect.objectContaining({ location: expect.objectContaining({
+        label: 'Scenarie mangler', competition: f.input.name, scenario: 'Bane B', discipline: 'tumbling', team: 'Syntetisk hold A',
+      }) }));
+      expect(result.plans[0]!.tumbling.map((item) => item.name)).toEqual(['Bane A']);
+      expect(result.plans[0]!.competitions).toEqual(selection.plans[0]!.competitions);
+    }
+  });
+
+  it('bevarer samtidige kildeændringer og historisk opstilling i begge retninger', () => {
+    const f = setup();
+    const locked = f.lock(f.base);
+    let updated = updateAssessment(f.base, f.low, { stability: 5, assessedAt: '2026-11-09', note: '' }, f.environment);
+    updated = deleteScenario(updated, f.planId, 'tumbling', f.choices.tumbling);
+    updated = renameScenario(updated, f.planId, 'trampet', f.choices.trampet, 'Trampet nyere');
+    for (const [left, right] of [[locked, updated], [updated, locked]] as const) {
+      const review = mergeWorkspace(f.base, left, right, context);
+      const result = valid(review);
+      expect(review.conflicts).toEqual([]);
+      expect(result.plans[0]!.competitions).toEqual(locked.plans[0]!.competitions);
+      expect(result.plans[0]!.tumbling.map((item) => item.name)).toEqual(['Bane B']);
+      expect(result.plans[0]!.trampet[0]!.name).toBe('Trampet nyere');
+      expect(result.athleteSkills.find((item) => item.id === f.low)?.stability).toBe(5);
+    }
+  });
+});
 function valid(result: MergeResult): Workspace {
   expect(result.diagnostics).toEqual([]);
   if (result.status !== 'valid') throw Error('blocked');
@@ -62,8 +172,16 @@ function fixture() {
 }
 
 describe('eksplicit schema- og politikdækning', () => {
-  it('dækker alle format 4-felter og indlejrede unioner', () => {
+  it('dækker alle aktuelle felter og indlejrede unioner', () => {
     expect(checkMergePolicy()).toEqual([]);
+  });
+  it('kræver politik også for et felt dybt i atomisk konkurrencehistorik', () => {
+    const policy = structuredClone(workspaceMergePolicy);
+    const competition = policy.fields!.plans!.element!.fields!.competitions!.element!;
+    const spring = competition.variants![1]!.fields!.snapshot!.fields!.tumbling!.fields!
+      .rounds!.items![0]!.fields!.reserves!.element!.fields!.spring!;
+    delete spring.fields!.assessment!.fields!.assessedAt;
+    expect(checkMergePolicy(policy)).toContain('workspace.plans[].competitions[]|1.snapshot.tumbling.rounds[0].reserves[].spring.assessment.assessedAt: manglende politik');
   });
   it.each(['top', 'nested', 'atomic', 'atomic-nested', 'union'])(
     'afviser manglende %s uden schemaændring',

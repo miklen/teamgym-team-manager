@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { createTeam, createWorkspace, serializeWorkspace } from '@teamgym/domain';
 import { parseLocalWorkspace, serializeLocalWorkspace } from '@teamgym/drive';
+import { workspaceV7 } from '../fixtures/legacy-workspace';
 
 const binding = { rulesetId: 'dk', packageVersion: '1.0.0', ageGroup: 'junior', teamType: 'girls' };
 
 describe('lokal arbejdsrumsfil', () => {
-  it('læser råt format 7 og rundtur af en Drive-kopi uden at ændre basis', () => {
+  it('læser råt format 8 og rundtur af en Drive-kopi uden at ændre basis', () => {
     const base = createWorkspace();
     const local = createTeam(base, 'Syntetisk hold', binding);
     expect(parseLocalWorkspace(serializeWorkspace(local))).toMatchObject({ workspace: local, origin: null });
@@ -32,6 +33,16 @@ describe('lokal arbejdsrumsfil', () => {
     const opened = parseLocalWorkspace(bytes);
     expect(opened.sourceSchemaVersion).toBe(6);
     expect(opened.originalBytes).toBe(bytes);
-    expect(opened.workspace.schemaVersion).toBe(7);
+    expect(opened.workspace.schemaVersion).toBe(8);
+  });
+
+  it('migrerer kladde og Drive-basis i den samme lokale kopi med bevaret kildekobling', () => {
+    const base = createWorkspace();
+    const workspace = createTeam(base, 'Syntetisk hold', binding);
+    const file = JSON.parse(serializeLocalWorkspace(workspace, { fileId: 'source-42', base }));
+    const bytes = JSON.stringify({ ...file, workspace: workspaceV7(workspace), origin: { ...file.origin, base: workspaceV7(base) } }, null, 2);
+    expect(parseLocalWorkspace(bytes)).toEqual({
+      workspace, origin: { fileId: 'source-42', base }, originalBytes: bytes, sourceSchemaVersion: 7,
+    });
   });
 });

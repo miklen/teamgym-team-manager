@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Opslag, registrering og arv · format 7 · TeamGym</title>
+  <title>Opslag, registrering og arv · format 8 · TeamGym</title>
   <link rel="stylesheet" href="../reader.css">
 </head>
 <body>
@@ -21,15 +21,15 @@
 <a href="../references/registration.html" aria-current="page">Registrering</a>
 <a href="../references/scenarios.html">Scenarier</a>
 <a href="../references/drive.html">Gemning</a>
-<a href="../references/source-map-v7.html">Kilder</a></nav>
+<a href="../references/source-map-v8.html">Kilder</a></nav>
     <main id="indhold" class="reader-content">
       <div class="eyebrow">TeamGym · agentvejledning</div>
-      <article class="prose"><h1>Opslag, registrering og arv · format 7</h1>
+      <article class="prose"><h1>Opslag, registrering og arv · format 8</h1>
 <h2>Find den rigtige post</h2>
 <ol>
 <li>Find holdet i <code>teams</code> ved trænerens navn og bekræft <code>id</code> samt hele <code>rulesetBinding</code>. Find gymnasten i <code>athletes</code> med både navn, <code>discriminator</code>, <code>teamId</code> og arkiveringsstatus. Spørg ved navnesammenfald; et navn er ikke et ID.</li>
 <li>Find først en eksisterende definition i <strong>filens</strong> <code>skills</code>. Sammenlign hele den præcise udførelse, ikke kun navn eller officiel kode. For bane er identiteten <code>discipline + ordnede elements + connection.kind/transitions</code>; for trampet <code>discipline + jump</code>; for rytme <code>discipline + momentId + variant</code>. Udelad <code>id</code>, <code>name</code>, <code>archived</code> og godkendelser i sammenligningen. Objektfelternes nøgler sorteres, men arrays bevarer rækkefølge.</li>
-<li>For en ny definition: slå op i <a href="catalog-v7.json">versionsmærket katalog</a> under netop holdets <code>rulesetId</code> og <code>packageVersion</code>. <code>springCatalog.referenceId</code> og <code>rhythmCatalog.id</code> er katalogidentiteter, <strong>ikke</strong> filens <code>skills[*].id</code>. En officiel kode kan tilhøre flere poster; fx deler to rytmeposter <code>DB804</code>. Vælg præcis post og udførelsesvariant. <code>practicalSprings[*].recipeId</code> er et forslag til en hel springdefinition; kontrollér dens <code>executionIdentity</code> og hele <code>definition</code> før et nyt arbejdsrums-ID tildeles. En ukendt/forbudt post eller uafklaret variant kræver trænerens afklaring.</li>
+<li>For en ny definition: slå op i <a href="catalog-v8.json">versionsmærket katalog</a> under netop holdets <code>rulesetId</code> og <code>packageVersion</code>. <code>springCatalog.referenceId</code> og <code>rhythmCatalog.id</code> er katalogidentiteter, <strong>ikke</strong> filens <code>skills[*].id</code>. En officiel kode kan tilhøre flere poster; fx deler to rytmeposter <code>DB804</code>. Vælg præcis post og udførelsesvariant. <code>practicalSprings[*].recipeId</code> er et forslag til en hel springdefinition; kontrollér dens <code>executionIdentity</code> og hele <code>definition</code> før et nyt arbejdsrums-ID tildeles. En ukendt/forbudt post eller uafklaret variant kræver trænerens afklaring.</li>
 <li>Find gymnastens eksisterende <code>athleteSkills</code> ved både <code>athleteId</code> og definitionens <code>skillId</code>. Genbrug den, hvis den findes. Opret højst én manglende registrering. Opret ikke automatisk nye fundamentregistreringer, relationer eller fravalg. Genbrug aldrig en anden gymnasts registrerings-ID.</li>
 </ol>
 <p>En banedefinition har <code>elements</code> (1–30), <code>connection: {kind, transitions}</code> med netop ét overgangsord per nabopar og <code>sharedConnectionApproval: null</code> eller en faktisk trænergodkendelse med identitet, tidspunkt og note. Trampet har ét <code>jump</code>. Hvert element angiver familie, retning, rotation i kvarte omgange, kropspositioner, skruer i halve omgange, eventuel skruefordeling, redskab, afsæt, landing og <code>variant</code>. Rytme har <code>momentId</code> og en præcis <code>variant</code> med valg fra katalogpostens <code>options</code>. En personlig <code>connectionConfirmation</code> på en registrering kræver særskilt faktisk bekræftelse; opfind den ikke ud fra en note.</p>

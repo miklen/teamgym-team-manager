@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
 const root = new URL('../', import.meta.url);
-const reviewFile = new URL('../apps/web/public/teamgym-data-entry/references/source-review-v7.json', import.meta.url);
+const reviewFile = new URL('../apps/web/public/teamgym-data-entry/references/source-review-v8.json', import.meta.url);
 
 /** Every source here affects an input identity, field, inheritance rule, catalogue lookup or round constraint. */
 export const sources = [
@@ -12,6 +12,7 @@ export const sources = [
   'packages/domain/src/workspace.ts',
   'packages/domain/src/identity.ts',
   'packages/domain/src/commands.ts',
+  'packages/domain/src/competition-source.ts',
   'packages/domain/src/round-apparatus.ts',
   'packages/domain/src/inheritance.ts',
   'packages/domain/src/stability.ts',
@@ -47,14 +48,14 @@ export function sourceFingerprint(read = (path) => readFileSync(new URL(path, ro
 
 export function verifyAiSkill(read = (path) => readFileSync(new URL(path, root))) {
   const review = JSON.parse(readFileSync(reviewFile, 'utf8'));
-  if (review.schemaVersion !== 7 || JSON.stringify(review.sources) !== JSON.stringify(sources) || review.fingerprint !== sourceFingerprint(read)) {
+  if (review.schemaVersion !== 8 || JSON.stringify(review.sources) !== JSON.stringify(sources) || review.fingerprint !== sourceFingerprint(read)) {
     throw new Error('AI-inddatastrukturen eller en semantisk kilde er ændret. Gennemgå skill, referencer og syntetiske adfærdsprøver før review-fingerprint opdateres.');
   }
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   if (process.argv.includes('--write-review')) {
-    writeFileSync(reviewFile, `${JSON.stringify({ schemaVersion: 7, sources, fingerprint: sourceFingerprint() }, null, 2)}\n`);
+    writeFileSync(reviewFile, `${JSON.stringify({ schemaVersion: 8, sources, fingerprint: sourceFingerprint() }, null, 2)}\n`);
   } else {
     verifyAiSkill();
   }

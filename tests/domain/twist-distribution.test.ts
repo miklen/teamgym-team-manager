@@ -1,3 +1,4 @@
+import { workspaceV7 } from '../fixtures/legacy-workspace';
 import { describe, expect, it } from 'vitest';
 import {
   confirmConnection, migrateWorkspace, registerAthleteSkill, serializeWorkspace, setRoundEntries, skillIdentity,
@@ -17,7 +18,7 @@ const jump = (id: string, execution: ElementExecution): SkillDefinition =>
 function legacy(workspace: Workspace, skillIds: string[]) {
   const clear = (element: ElementExecution) => ({ ...element, twistDistribution: [] });
   return {
-    ...structuredClone(workspace), schemaVersion: 6,
+    ...workspaceV7(workspace), schemaVersion: 6,
     skills: workspace.skills.map((skill): SkillDefinition => !skillIds.includes(skill.id) ? skill
       : skill.discipline === 'trampet' ? { ...skill, jump: clear(skill.jump) }
         : skill.discipline === 'tumbling' ? { ...skill, elements: skill.elements.map(clear) } : skill),

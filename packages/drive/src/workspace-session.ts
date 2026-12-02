@@ -596,8 +596,8 @@ export class WorkspaceSession {
           'cancelled',
           'Kladden eller forbindelsen er ændret under hentning. Gennemgå igen.',
         );
-      // Format 3–6 migreres deterministisk uden nye id'er og kan derfor flettes; format 1 og 2 kan ikke.
-      if (current.originalBytes !== undefined && current.sourceSchemaVersion !== 3 && current.sourceSchemaVersion !== 4 && current.sourceSchemaVersion !== 5 && current.sourceSchemaVersion !== 6)
+      // Format 3–7 bevarer de eksisterende scenarie-id'er under migration.
+      if (current.originalBytes !== undefined && (current.sourceSchemaVersion ?? 0) < 3)
         throw new DriveError('format', 'Den nyeste fil kræver migration og kan ikke flettes.');
       if (this.pending) {
         const operation = this.pending;
@@ -646,6 +646,8 @@ export class WorkspaceSession {
       if (request !== this.reviewGeneration || generation !== this.generation) return;
       if (binding !== this.binding()) throw new DriveError('cancelled', 'Kladden eller forbindelsen er ændret. Gennemgå igen.');
       if (!current.metadata.writable) throw new DriveError('permission', 'Skriveadgangen er fjernet. Kladden er bevaret.');
+      if (current.originalBytes !== undefined && (current.sourceSchemaVersion ?? 0) < 3)
+        throw new DriveError('format', 'Den nyeste fil kræver migration og kan ikke flettes.');
       if (current.workspace.workspaceId !== origin.base.workspaceId) throw new DriveError('format', 'Drive-filen er et andet arbejdsrum.');
       const base = structuredClone(origin.base);
       const local = structuredClone(this.view.draft!);

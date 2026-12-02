@@ -142,6 +142,14 @@ Reserver påvirker hverken D, C, springrækkefølge, mixkrav eller tællende sik
 
 **Sæt ind** åbner valg af den udførende gymnast, der udgår. Dialogen viser scenarie, disciplin, omgang og før/efter for D, C, sikkerhed og mangler. Annuller bevarer begge lister. Bekræftelse bevarer pladsens rolle og position, indsætter reserven og fjerner kun denne fra listen. Den udgående gymnast bliver ikke automatisk reserve, og rækkefølgen sorteres ikke skjult. En reserve uden spring kan indsættes som ufuldstændig plads. En tom omgang skal først have en udførende plads. Ændres kladden under sammenligningen, skal den beregnes igen.
 
+## Konkurrenceoverblik
+
+Vælg **Konkurrenceoverblik** i holdnavigationen, og vælg ét scenarie for bane og ét for trampet. Sortér efter udførende omgange eller lav sikkerhed, og åbn en gymnasts detaljer for at se spring og vurderinger. I **Omgange** kan du se springrækkefølge, reserver og ubesatte ambitioner.
+
+Vælg **Gem som konkurrence** for at give kombinationen et navn og en valgfri dato. **Redigér konkurrence** ændrer valgene for den valgte planlagte konkurrence. Hvis et kildescenarie slettes, viser overblikket stadig den anden disciplin, og du kan vælge et nyt scenarie.
+
+Efter afholdelsen kan du vælge **Fastlås konkurrence**. Gennemgå forhåndsvisningen og bekræft, så holdlisten, de seks omgange og vurderingerne kan genåbnes som historik. Gem arbejdsrummet for at gemme ændringen i filen.
+
 ## Rytme
 
 Ved oprettelse vælges moment og variant fra kataloget samt sikkerhed 1–5 og vurderingsdato i samme handling. **Ikke vurderet** gemmer hverken tal eller dato. Standardforløbet har intet navnefelt; katalogets navn og den valgte variant vises. Eksisterende egne navne bevares. Byg selv til spring har fortsat navnefelt. Rudy/rudi kan søges på begge stavemåder og vises med præcis beskrivelse og gradtegn, fx **Rudy · strakt salto 540° (forlæns)**.
@@ -152,7 +160,7 @@ Dækning for færdighed og vurdering vises separat. »Se mangler« angiver navne
 
 ## Regelskift og gemning
 
-En ældre format 1–6-fil viser en opgraderingsdialog med kildeversion og format 7. Eksportér eventuelt originalen, og vælg **Opgradér lokal kladde** eller **Annuller**. Format 1-vurderinger bliver egne; format 2 bevarer arv og fravalg. Fra format 1 og 2 bliver de eksisterende tre omgange til Plan A i hver disciplin med tomme reservelister. Fra format 3 bevares scenarier og reserver. Den oprindelige lokale fil eller Drive-fil ændres først ved en særskilt **Gem**, som kontrollerer adgang og filændringer. Ældre appudgaver kan ikke åbne format 7. Annullering eller afvisning af en beskadiget/nyere fil bevarer det nuværende arbejdsrum og kladden.
+En ældre format 1–7-fil viser en opgraderingsdialog med kildeversion og format 8. Eksportér eventuelt originalen, og vælg **Opgradér lokal kladde** eller **Annuller**. Format 1-vurderinger bliver egne; format 2 bevarer arv og fravalg. Fra format 1 og 2 bliver de eksisterende tre omgange til Plan A i hver disciplin med tomme reservelister. Fra format 3 bevares scenarier og reserver. Den oprindelige lokale fil eller Drive-fil ændres først ved en særskilt **Gem**, som kontrollerer adgang og filændringer. Ældre appudgaver kan ikke åbne format 8. Annullering eller afvisning af en beskadiget/nyere fil bevarer det nuværende arbejdsrum og kladden.
 
 Reglement viser installeret pakke/profil, kilder, algoritmeversioner og kendt tvivl. Et eksplicit skift viser særskilt før/efter for alle navngivne scenarier i begge springdiscipliner, deres reservevalg, rytme og anvendelighed. Hele holdet bruger samme binding; lukkede planer bliver også gennemgået. DK 1.0.0 er udfaset: et hold, der stadig er bundet til den, beregnes fortsat og får en besked på Reglement, hvor 1.1.0 er forvalgt som mål. Nye hold og nye skift kan vælge DK 1.1.0 eller Regionsrækken 1.0.0. Et skift mellem DK og Regionsrækken går gennem samme før/efter-visning; spring, som Regionsrækken ikke tillader (fx dobbeltrotationer), bevares og vises forklaret. Hos et REG-hold vises højst seks ekstra gymnaster som en afledt grænse fra Turneringsreglementet, og bane og trampet har hverken rækkefølgefradrag, flow eller dobbelttillæg. Anvend skiftet samlet eller annullér. Ukendte pakker bevares uden fallback. Et nyere filformat afvises uden at ændre filen; filformat og regelversion er forskellige ting.
 

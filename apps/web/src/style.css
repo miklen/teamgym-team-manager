@@ -369,6 +369,7 @@ p {
   top: 0;
   height: 100svh;
   min-width: 0;
+  overflow-y: auto;
 }
 .workspace-bar .brand {
   color: white;
@@ -400,6 +401,9 @@ p {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+.competition-nav-short {
+  display: none;
 }
 .workspace-bar nav a,
 .workspace-bar nav button {
@@ -2345,6 +2349,12 @@ footer {
     padding-inline: 48px;
   }
 }
+@media (min-width: 781px) and (max-height: 820px) {
+  .workspace-bar { padding-top: 20px; }
+  .workspace-bar .brand { margin-bottom: 25px; }
+  .workspace-bar .team-switcher { margin-bottom: 16px; }
+  .rail-context { margin-top: 14px; padding-block: 14px; }
+}
 @media (min-width: 781px) and (max-width: 1100px) {
   .has-workspace {
     grid-template-columns: 202px minmax(0, 1fr);
@@ -2501,13 +2511,17 @@ footer {
     flex: 1;
     flex-direction: column;
     gap: 4px;
-    padding: 9px 3px;
-    font-size: 0.6rem;
+    min-width: 0;
+    padding: 9px 0;
+    font-size: clamp(0.47rem, 2.2vw, 0.6rem);
     min-height: 52px;
     border-radius: 11px;
     justify-content: center;
     text-align: center;
+    white-space: nowrap;
   }
+  .competition-nav-wide { display: none; }
+  .competition-nav-short { display: inline; letter-spacing: -0.035em; }
   .workspace-bar nav :is(a, button) .icon {
     width: 20px;
     height: 20px;

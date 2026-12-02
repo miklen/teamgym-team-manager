@@ -9,7 +9,7 @@ const pages = [
   { source: 'references/registration.md', output: 'references/registration.html', label: 'Registrering' },
   { source: 'references/scenarios.md', output: 'references/scenarios.html', label: 'Scenarier' },
   { source: 'references/drive.md', output: 'references/drive.html', label: 'Gemning' },
-  { source: 'references/source-map-v7.md', output: 'references/source-map-v7.html', label: 'Kilder' },
+  { source: 'references/source-map-v8.md', output: 'references/source-map-v8.html', label: 'Kilder' },
 ];
 
 const escapeHtml = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');

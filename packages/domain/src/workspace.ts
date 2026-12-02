@@ -1,6 +1,6 @@
 import { canonicalJson, skillIdentity, bindingFingerprint, newEntityId } from './identity';
-import { CURRENT_SCHEMA_VERSION, WORKSPACE_FORMAT, workspaceSchema, workspaceV1Schema, workspaceV2Schema, workspaceV3Schema, workspaceV4Schema, workspaceV5Schema, workspaceV6Schema } from './schema';
-import type { WorkspaceV1, WorkspaceV2, WorkspaceV3, WorkspaceV4, WorkspaceV5, WorkspaceV6, SpringDiscipline, ReserveEntry, RoundEntry } from './schema';
+import { CURRENT_SCHEMA_VERSION, WORKSPACE_FORMAT, workspaceSchema, workspaceV1Schema, workspaceV2Schema, workspaceV3Schema, workspaceV4Schema, workspaceV5Schema, workspaceV6Schema, workspaceV7Schema } from './schema';
+import type { WorkspaceV1, WorkspaceV2, WorkspaceV3, WorkspaceV4, WorkspaceV5, WorkspaceV6, WorkspaceV7, SpringDiscipline, ReserveEntry, RoundEntry } from './schema';
 import type { Workspace } from './schema';
 import type { Diagnostic } from './index';
 import { needsTwistDistribution, outTwistDistribution } from './twist';
@@ -88,6 +88,7 @@ export function validateWorkspace(input: unknown): Workspace {
     if (source.stability !== registration.stability || source.assessedAt !== registration.assessedAt) fail('Den arvede vurdering svarer ikke til kilden.');
     if (workspace.inheritanceExclusions.some((item) => item.athleteId === registration.athleteId && item.targetIdentity === skillIdentity(skills.get(registration.skillId)!))) fail('Et fravalgt spring kan ikke følge arv.');
   }
+  const scenarios = new Map<string, { planId: string; discipline: SpringDiscipline }>();
   for (const plan of workspace.plans) {
     if (!teams.has(plan.teamId) || planTeams.has(plan.teamId)) fail('Hvert hold skal have én entydig plan.');
     planTeams.add(plan.teamId);
@@ -95,6 +96,7 @@ export function validateWorkspace(input: unknown): Workspace {
       const names = new Set<string>();
       for (const scenario of plan[discipline]) {
         unique(scenario.id);
+        scenarios.set(scenario.id, { planId: plan.id, discipline });
         const name = scenario.name.toLocaleLowerCase('da');
         if (names.has(name)) fail('Scenarienavne skal være entydige inden for disciplinen.');
         names.add(name);
@@ -129,6 +131,19 @@ export function validateWorkspace(input: unknown): Workspace {
       }
     }
       }
+    }
+  }
+  for (const plan of workspace.plans) for (const competition of plan.competitions) unique(competition.id);
+  for (const plan of workspace.plans) for (const competition of plan.competitions) {
+    if (competition.status === 'locked') continue;
+    if (competition.choices.tumbling === competition.choices.trampet)
+      fail('Konkurrencens discipliner skal have hver sit scenarie-id.');
+    for (const discipline of ['tumbling', 'trampet'] as const) {
+      const id = competition.choices[discipline];
+      const scenario = scenarios.get(id);
+      if (scenario && (scenario.planId !== plan.id || scenario.discipline !== discipline))
+        fail('Konkurrencens scenarie tilhører en anden holdplan eller disciplin.');
+      if (!scenario && seenIds.has(id)) fail('Konkurrencens scenarie-id tilhører en anden type arbejdsrumsdata.');
     }
   }
   if (planTeams.size !== teams.size) fail('Et hold mangler sine seks omgange.');
@@ -342,7 +357,7 @@ function upgradeV6(original: WorkspaceV6): Workspace {
     exclusionKeys.add(key);
     return [next];
   });
-  return validateWorkspace({ ...copy, schemaVersion: 7 });
+  return migrateWorkspaceV7({ ...copy, schemaVersion: 7 });
 }
 
 export function validateWorkspaceV6(input: unknown): WorkspaceV6 {
@@ -356,6 +371,22 @@ export function migrateWorkspaceV6(input: unknown): Workspace {
   return upgradeV6(validateWorkspaceV6(input));
 }
 
+export function migrateWorkspaceV7(input: unknown): Workspace {
+  const parsed = workspaceV7Schema.safeParse(input);
+  if (!parsed.success) fail('Ugyldige format 7-data. Originalen bevares.');
+  const original: WorkspaceV7 = parsed.data;
+  return validateWorkspace({
+    ...original, schemaVersion: CURRENT_SCHEMA_VERSION,
+    plans: original.plans.map((plan) => ({ ...plan, competitions: [] })),
+  });
+}
+
+export type LegacyWorkspaceVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+
+export function isLegacyWorkspaceVersion(version: unknown): version is LegacyWorkspaceVersion {
+  return typeof version === 'number' && Number.isInteger(version) && version >= 1 && version < CURRENT_SCHEMA_VERSION;
+}
+
 /** Migrerer en ældre, gyldig arbejdsrumsværdi til det aktuelle format; aktuelle filer valideres uændret. */
 export function migrateWorkspace(input: unknown): Workspace {
   const version = input && typeof input === 'object' && 'schemaVersion' in input ? input.schemaVersion : undefined;
@@ -365,6 +396,7 @@ export function migrateWorkspace(input: unknown): Workspace {
   if (version === 4) return migrateWorkspaceV4(input);
   if (version === 5) return migrateWorkspaceV5(input);
   if (version === 6) return migrateWorkspaceV6(input);
+  if (version === 7) return migrateWorkspaceV7(input);
   return validateWorkspace(input);
 }
 
@@ -383,7 +415,11 @@ export function serializeWorkspace(workspace: Workspace): string { return canoni
 
 /** Revision/tid/operationshistorik er afledte gemmefelter, ikke deres egen hash. */
 export function workspacePayload(workspace: Workspace): string {
-  const content = Object.fromEntries(Object.entries(validateWorkspace(workspace)).filter(([key]) => !['revision', 'updatedAt', 'recentOperations'].includes(key)));
+  const valid = validateWorkspace(workspace);
+  const plans = valid.plans.map((plan) => ({ ...plan,
+    competitions: plan.competitions.toSorted((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+  }));
+  const content = Object.fromEntries(Object.entries({ ...valid, plans }).filter(([key]) => !['revision', 'updatedAt', 'recentOperations'].includes(key)));
   return canonicalJson(content);
 }
 

@@ -1,10 +1,11 @@
 {
-  "schemaVersion": 7,
+  "schemaVersion": 8,
   "sources": [
     "packages/domain/src/schema.ts",
     "packages/domain/src/workspace.ts",
     "packages/domain/src/identity.ts",
     "packages/domain/src/commands.ts",
+    "packages/domain/src/competition-source.ts",
     "packages/domain/src/round-apparatus.ts",
     "packages/domain/src/inheritance.ts",
     "packages/domain/src/stability.ts",
@@ -26,5 +27,5 @@
     "apps/web/src/twist-split.tsx",
     "apps/web/src/rhythm.tsx"
   ],
-  "fingerprint": "6c7b333e18bb9be2fdd440062d0df9cbeee6ea1386d23f444fc6ade36e2ce253"
+  "fingerprint": "6abf763d2f3e5598be773b12f70b16fd05f3b192d6fcdf1d710bf0b293d9c0b6"
 }

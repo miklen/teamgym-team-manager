@@ -50,7 +50,7 @@ Læs projektets [frontend-skill](.agents/skills/frontend-skill/SKILL.md) ved UI-
 
 ### Vedligeholdelse af AI-inddata-skill
 
-Den offentlige `apps/web/public/teamgym-data-entry/SKILL.md` og dens `references/` beskriver den aktuelle format-7-kontrakt. Ved ændringer i skema, identitet, registrering, arv, katalogopslag eller omgangsgrænser skal du gennemgå prosa, syntetiske eksempler og relevante adfærdsprøver. Generér derefter struktur og katalog med `node scripts/generate-ai-references.mjs --write`; opdatér først `source-review-v7.json` med `node scripts/verify-ai-skill.mjs --write-review`, når den semantiske gennemgang er udført. Den læsevenlige HTML-visning genereres fra de samme Markdown-filer med `node scripts/generate-ai-skill-pages.mjs --write`. `npm run check` sammenligner genererede opslag, HTML-visningen og kildefingerprint. Et nyt hash alene beviser ikke, at vejledningen er korrekt.
+Den offentlige `apps/web/public/teamgym-data-entry/SKILL.md` og dens `references/` beskriver den aktuelle format-8-kontrakt. Ved ændringer i skema, identitet, registrering, arv, katalogopslag eller omgangsgrænser skal du gennemgå prosa, syntetiske eksempler og relevante adfærdsprøver. Generér derefter struktur og katalog med `node scripts/generate-ai-references.mjs --write`; opdatér først `source-review-v8.json` med `node scripts/verify-ai-skill.mjs --write-review`, når den semantiske gennemgang er udført. Den læsevenlige HTML-visning genereres fra de samme Markdown-filer med `node scripts/generate-ai-skill-pages.mjs --write`. `npm run check` sammenligner genererede opslag, HTML-visningen og kildefingerprint. Et nyt hash alene beviser ikke, at vejledningen er korrekt.
 
 ## Scenarier og omgange i arbejdsrums-JSON
 
